@@ -25,6 +25,14 @@ internal static partial class NativeCarControl
         return result;
     }
 
+    internal static MaxDetailResult? ContinueMaxDetailAcrossViews(Func<bool>? shouldYield = null)
+    {
+        var result = MaxDetail.ContinueAcrossViews(shouldYield);
+        if (result is not null)
+            SessionLog.Write("max_detail_auto_continue", $"success={result.Success}; owned={result.On}; {result.Message}");
+        return result;
+    }
+
     internal static NativeLightActionResult RestoreTrackedMaxDetail()
     {
         try

@@ -9,7 +9,7 @@ namespace ForzavistaFreeRoam;
 
 internal sealed record NativeControlStatus(bool Ready, bool PresentationActive, int? ProcessId,
     ulong? Vehicle, ulong? Component, string? CarToken, bool WindowControlsMapped, string Message,
-    NativeEngineStatus? Engine = null);
+    NativeEngineStatus? Engine = null, NativeDriverStatus? Driver = null, NativeWiperStatus? Wipers = null);
 
 internal static partial class NativeCarControl
 {
@@ -97,8 +97,19 @@ internal static partial class NativeCarControl
         "openhood", "closehood",
         "opentrunk", "closetrunk",
         "openaero", "closeaero",
-        "openheadlights", "closeheadlights"
+        "openheadlights", "closeheadlights",
+        "openvents", "closevents",
+        "openstorage", "closestorage"
     ];
+    internal static bool UsesFreeRoamPanelEvents(string action, string? carToken) =>
+        SupportedFreeRoamPanelActions.Contains(action, StringComparer.OrdinalIgnoreCase) ||
+        RoofAnimationPolicy.IsAction(action) && RoofAnimationPolicy.SupportsCar(carToken);
+
+    internal static bool IsFreeRoamPanelActionAvailable(string action, string? carToken) =>
+        UsesFreeRoamPanelEvents(action, carToken) &&
+        (!VentAnimationPolicy.IsAction(action) || VentAnimationPolicy.SupportsCar(carToken)) &&
+        (!StorageAnimationPolicy.IsAction(action) || StorageAnimationPolicy.SupportsCar(carToken));
+
     internal static IReadOnlyCollection<string> SupportedWindowActions { get; } =
     [
         "openwindowLF", "closewindowLF",
@@ -242,21 +253,17 @@ internal static partial class NativeCarControl
             profile.CarModelResourceVtableRva is not { } modelVtableRva)
             throw new InvalidOperationException("window controls are not mapped for this game build yet");
 
-        // A car's render wrappers are not guaranteed to occupy one 64 MB
-        // allocator segment. After a car swap the DBX's eight side-window
-        // layers were observed across more than 100 MB of committed memory.
-        const ulong arenaSize = 0x10000000;
-        const ulong radius = arenaSize / 2;
+        // Wrappers can span allocator segments: the Firebird's LF exterior
+        // glass was 130.6 MiB below its component, beyond the former 128 MiB
+        // radius. Keep a bounded 256 MiB radius with the same owner/vector
+        // checks and three-second discovery limit.
+        var (start, stop) = WindowDiscoveryBounds(target.Component);
         const int chunkSize = 0x10000;
-        var aligned = target.Component & ~0xFFFFUL;
-        if (aligned < radius) throw new InvalidOperationException("current-car render arena is unavailable");
-        var start = aligned - radius;
         var wrapperVtable = context.Module + wrapperVtableRva;
         var instanceVtable = context.Module + instanceVtableRva;
         var modelVtable = context.Module + modelVtableRva;
         var matches = new List<WindowWrapper>();
         var clock = Stopwatch.StartNew();
-        var stop = start + arenaSize;
         var chunk = new byte[chunkSize];
         // Query committed regions first. Failed ReadProcessMemory calls must not
         // construct thousands of exceptions and keep the menu action gate busy.
@@ -345,6 +352,14 @@ internal static partial class NativeCarControl
     {
         if (clock.ElapsedMilliseconds >= 3000)
             throw new InvalidOperationException("Window discovery reached its three-second limit; no windows changed. Try again once the car has finished loading.");
+    }
+
+    internal static (ulong Start, ulong Stop) WindowDiscoveryBounds(ulong component)
+    {
+        const ulong radius = 0x10000000;
+        var aligned = component & ~0xFFFFUL;
+        if (aligned < radius) throw new InvalidOperationException("current-car render arena is unavailable");
+        return (aligned - radius, checked(aligned + radius));
     }
 
     private static void ValidateWindowPlayerOwner(NativeContext context, AnimationTarget target, ulong? pose)
@@ -507,7 +522,7 @@ internal static partial class NativeCarControl
                 TryGetCurrentCarToken(context, target), HasWindowMapping(context.Profile),
                 presentationActive
                     ? "external free-roam panels ready; garage presentation also active"
-                    : "external free-roam panel controls ready", InspectEngine(context, target));
+                    : "external free-roam panel controls ready", InspectEngine(context, target), InspectDriver(context, target), InspectWipers(context, target));
         }
         catch (Exception ex)
         {
@@ -541,6 +556,8 @@ internal static partial class NativeCarControl
     internal static string ToggleRoof()
     {
         using var context = Locate(action: true);
+        var target = ValidateAnimationTarget(context);
+        RoofAnimationPolicy.EnsureEnabled(TryGetCurrentCarToken(context, target));
         byte[] expected = [0x48, 0x89, 0x5C, 0x24, 0x08, 0x57, 0x48, 0x83, 0xEC, 0x30];
         if (!Read(context.Handle, context.Module + context.Profile.HandlerRva, expected.Length).SequenceEqual(expected))
             throw new InvalidOperationException("Native roof-handler signature mismatch.");
@@ -583,31 +600,56 @@ internal static partial class NativeCarControl
         return $"{command.Trigger}={(command.Value ? "open" : "closed")} queued; visible movement may wait for a presentation refresh";
     }
 
-    internal static string TriggerFreeRoamPanel(string action)
+    internal static string[] FreeRoamPanelEventsForCar(string action, string? carToken)
     {
         if (!FreeRoamEventTriggers.TryGetValue(action, out var eventName))
+            throw new InvalidOperationException("Unsupported free-roam panel control.");
+        if (StorageAnimationPolicy.IsAction(action))
+            return StorageAnimationPolicy.EventsForCar(carToken,
+                action.StartsWith("open", StringComparison.OrdinalIgnoreCase));
+        if (RoofAnimationPolicy.IsAction(action))
+            return RoofAnimationPolicy.EventsForCar(carToken,
+                action.StartsWith("open", StringComparison.OrdinalIgnoreCase));
+        if (AeroAnimationPolicy.IsAction(action))
+            return AeroAnimationPolicy.EventsForCar(carToken,
+                action.StartsWith("open", StringComparison.OrdinalIgnoreCase));
+        return [eventName];
+    }
+
+    internal static string TriggerFreeRoamPanel(string action)
+    {
+        if (!FreeRoamEventTriggers.ContainsKey(action))
             throw new InvalidOperationException("Unsupported free-roam panel control.");
 
         using var context = Locate(action: true);
         var target = ValidateAnimationTarget(context);
+        if (VentAnimationPolicy.IsAction(action) &&
+            !VentAnimationPolicy.SupportsCar(TryGetCurrentCarToken(context, target)))
+            throw new InvalidOperationException("Dedicated vent controls are not mapped for the current car; no writes.");
+        var opening = action.StartsWith("open", StringComparison.OrdinalIgnoreCase);
+        var eventNames = FreeRoamPanelEventsForCar(action,
+            StorageAnimationPolicy.IsAction(action) || AeroAnimationPolicy.IsAction(action) || RoofAnimationPolicy.IsAction(action)
+                ? TryGetCurrentCarToken(context, target) : null);
+        if (eventNames.Length == 0)
+            throw new InvalidOperationException($"{(RoofAnimationPolicy.IsAction(action) ? "Roof" : "Storage")} controls are not mapped for the current car; no writes.");
         byte[] expected = [0x48, 0x89, 0x5C, 0x24, 0x10, 0x56, 0x57, 0x41, 0x56, 0x48];
         if (!Read(context.Handle, context.Module + context.Profile.BooleanTriggerSetterRva, expected.Length).SequenceEqual(expected))
             throw new InvalidOperationException("Native panel-trigger signature mismatch.");
-        var opening = action.StartsWith("open", StringComparison.OrdinalIgnoreCase);
         if (Read(context.Handle, target.Vehicle + 0x82A3, 1)[0] == 0 && !opening)
             throw new InvalidOperationException("free-roam panel presentation is not active");
         EnableOwnedPresentation(context, target);
 
-        DispatchBooleanTrigger(context.Handle, target.Component,
-            context.Module + context.Profile.BooleanTriggerSetterRva, Fnv1a(eventName), true);
+        var hashes = eventNames.Select(Fnv1a).ToArray();
+        DispatchBooleanTriggers(context.Handle, target.Component,
+            context.Module + context.Profile.BooleanTriggerSetterRva, hashes, true);
         // CinematicCar event delivery asserts the converted key for one update
         // and then rolls it back. Leaving both *_open and *_close latched true
         // makes the animation graph fight itself, so reproduce that pulse.
         Thread.Sleep(50);
         ValidateUnchangedAnimationTarget(context, target);
-        DispatchBooleanTrigger(context.Handle, target.Component,
-            context.Module + context.Profile.BooleanTriggerSetterRva, Fnv1a(eventName), false);
-        return $"{eventName} pulsed externally on vehicle 0x{target.Vehicle:X}";
+        DispatchBooleanTriggers(context.Handle, target.Component,
+            context.Module + context.Profile.BooleanTriggerSetterRva, hashes, false);
+        return $"{string.Join(", ", eventNames)} pulsed externally on vehicle 0x{target.Vehicle:X}";
     }
 
     internal static string TriggerPopupHeadlights(bool open)
@@ -629,16 +671,29 @@ internal static partial class NativeCarControl
         return $"popup headlights {(open ? "opened" : "closed")} on vehicle 0x{target.Vehicle:X}";
     }
 
-    internal static string TriggerFreeRoamExplode(bool open)
+    internal static string[] FreeRoamExplodeEventsForCar(string? carToken, bool open)
     {
         string[] eventNames = open
             ? ["doorLF_open", "doorRF_open", "doorLR_open", "doorRR_open", "hood_open", "trunk_open",
-               "wing_open", "headlightL_open", "headlightR_open"]
+               .. AeroAnimationPolicy.EventsForCar(carToken, true), "headlightL_open", "headlightR_open"]
             : ["doorLF_close", "doorRF_close", "doorLR_close", "doorRR_close", "hood_close", "trunk_close",
-               "wing_close", "headlightL_close", "headlightR_close"];
+               .. AeroAnimationPolicy.EventsForCar(carToken, false), "headlightL_close", "headlightR_close"];
 
+        if (VentAnimationPolicy.SupportsCar(carToken))
+            eventNames = [.. eventNames, open ? "vent_open" : "vent_close"];
+        var storageEvents = StorageAnimationPolicy.EventsForExplode(carToken, open);
+        if (storageEvents.Length > 0) eventNames = [.. eventNames, .. storageEvents];
+        return [.. eventNames, .. RoofAnimationPolicy.EventsForExplode(carToken, open)];
+    }
+
+    internal static string TriggerFreeRoamExplode(bool open)
+    {
         using var context = Locate(action: true);
         var target = ValidateAnimationTarget(context);
+        var carToken = TryGetCurrentCarToken(context, target);
+        var eventNames = FreeRoamExplodeEventsForCar(carToken, open);
+        var hasVents = VentAnimationPolicy.SupportsCar(carToken);
+        var hasStorage = StorageAnimationPolicy.EventsForExplode(carToken, open).Length > 0;
         byte[] expected = [0x48, 0x89, 0x5C, 0x24, 0x10, 0x56, 0x57, 0x41, 0x56, 0x48];
         var setter = context.Module + context.Profile.BooleanTriggerSetterRva;
         if (!Read(context.Handle, setter, expected.Length).SequenceEqual(expected))
@@ -650,7 +705,7 @@ internal static partial class NativeCarControl
         Thread.Sleep(50);
         ValidateUnchangedAnimationTarget(context, target);
         DispatchBooleanTriggers(context.Handle, target.Component, setter, hashes, false);
-        return $"{(open ? "exploded" : "imploded")} panels, active aero, and pop-up headlights on vehicle 0x{target.Vehicle:X}";
+        return $"{(open ? "exploded" : "imploded")} panels, active aero, pop-up headlights{(hasVents ? ", vents" : "")}{(hasStorage ? ", storage" : "")} on vehicle 0x{target.Vehicle:X}";
     }
 
     internal static string RestoreFreeRoamPresentationFlag()

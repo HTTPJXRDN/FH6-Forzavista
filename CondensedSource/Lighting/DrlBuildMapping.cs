@@ -110,8 +110,84 @@ internal sealed record DrlBuildMapping
         ]
     };
 
+    internal static DrlBuildMapping Steam479 { get; } = Steam with
+    {
+        BuildName = "Steam 6.479.874.0", PeTimestamp = 0x6AE1301C, SizeOfImage = 0xB3EE000,
+        RenderProxyVtableRva = 0x6EDC5D0,
+        PlayerRenderModelVtableRva = 0x6FC54B8,
+        CarSceneVtableRva = 0x65D2458,
+        SceneControlVtableRva = 0x6FC2730,
+        PoseVtableRva = 0x6492BE8,
+        PoseControlVtableRva = 0x6493418,
+        CarRenderModelWrapperVtableRva = 0x65E44C8,
+        CarModelInstanceVtableRva = 0x6492F08,
+        CarModelResourceVtableRva = 0x6492D78,
+        MaterialVtableRva = 0x66097D0,
+        MaterialControlVtableRva = 0x6493350,
+        ColorParameterVtableRva = 0x65964F8,
+        FloatParameterVtableRva = 0x6596538,
+        BoolParameterVtableRva = 0x6596578,
+        VectorParameterVtableRva = 0x6596678,
+        TextureParameterVtableRva = 0x65966F8,
+        TriggerParameterVtableRva = 0x65967B8,
+        TextureResourceVtableRva = 0x6595E90,
+        ConstantBufferVtableRva = 0x6604830,
+        LightEvaluatorRva = 0x2AAE030,
+        LightVehicleVtableRva = 0x64C1EB0,
+        UploadRva = 0x15011F0,
+        WalkRva = 0x1501760,
+        AllocatorGlobalRva = 0xA856388,
+        FadeSignatures = [
+            (576, "E88BFBFFFF"),
+            (-169, "E8D4FAFFFF"),
+            (-1488, "48895C2408574883EC208B01488BFAFFC8488BD983F814"),
+            (-1436, "4863430848634B048B048289048A"),
+            (-1135, "48634308F30F100482F30F59431448634304F30F110482"),
+            (-652, "94DAAA02"),
+            (-620, "C1DBAA02"),
+        ]
+    };
+
+    internal static DrlBuildMapping Xbox479 { get; } = Xbox with
+    {
+        BuildName = "Microsoft Store 3.479.874.0", PeTimestamp = 0x6AE12FDA, SizeOfImage = 0xB3D9000,
+        RenderProxyVtableRva = 0x6EC8370,
+        PlayerRenderModelVtableRva = 0x6FB1178,
+        CarSceneVtableRva = 0x65BD430,
+        SceneControlVtableRva = 0x6FAE3F0,
+        PoseVtableRva = 0x647D9E8,
+        PoseControlVtableRva = 0x647E218,
+        CarRenderModelWrapperVtableRva = 0x65CF4C8,
+        CarModelInstanceVtableRva = 0x647DD08,
+        CarModelResourceVtableRva = 0x647DB78,
+        MaterialVtableRva = 0x65F47D0,
+        MaterialControlVtableRva = 0x647E150,
+        ColorParameterVtableRva = 0x65814B8,
+        FloatParameterVtableRva = 0x65814F8,
+        BoolParameterVtableRva = 0x6581538,
+        VectorParameterVtableRva = 0x6581638,
+        TextureParameterVtableRva = 0x65816B8,
+        TriggerParameterVtableRva = 0x6581778,
+        TextureResourceVtableRva = 0x6580E50,
+        ConstantBufferVtableRva = 0x65EF838,
+        LightEvaluatorRva = 0x2A2ED70,
+        LightVehicleVtableRva = 0x64ACCB0,
+        UploadRva = 0x1488910,
+        WalkRva = 0x1488E80,
+        AllocatorGlobalRva = 0xA84D6B0,
+        FadeSignatures = [
+            (576, "E88BFBFFFF"),
+            (-169, "E8D4FAFFFF"),
+            (-1488, "48895C2408574883EC208B01488BFAFFC8488BD983F814"),
+            (-1436, "4863430848634B048B048289048A"),
+            (-1135, "48634308F30F100482F30F59431448634304F30F110482"),
+            (-652, "D4E7A202"),
+            (-620, "01E9A202"),
+        ]
+    };
+
     internal static DrlBuildMapping? ForProfile(GameBuildProfile profile) =>
-        new[] { Steam, Xbox }.FirstOrDefault(mapping =>
+        new[] { Steam, Xbox, Steam479, Xbox479 }.FirstOrDefault(mapping =>
             mapping.BuildName == profile.Name && mapping.PeTimestamp == profile.PeTimestamp &&
             mapping.SizeOfImage == profile.SizeOfImage &&
             mapping.LightEvaluatorRva == profile.LightEvaluatorRva &&

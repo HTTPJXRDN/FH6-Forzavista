@@ -3,7 +3,7 @@ using System.Diagnostics;
 namespace ForzavistaFreeRoam;
 
 internal sealed record NativeMaxDetailStatus(bool On, bool Available, string Message,
-    bool Requested = false, bool BuiltIn = false);
+    bool Requested = false, bool BuiltIn = false, bool Resuming = false, bool CanToggleBuiltIn = false);
 internal sealed record MaxDetailResult(bool Success, bool On, string Message);
 internal readonly record struct RenderModeIdentity(int ProcessId, long StartTicks, ulong Module, ulong Controller);
 internal readonly record struct RenderModeState(int Current, int Previous, int Option, byte Pending);
@@ -52,8 +52,8 @@ internal interface IMaxDetailRenderSession : IDisposable
 
 // The same ownership/transition logic is exercised by offline fake sessions.
 // Reading status never publishes a request or restores an earlier scene.
-internal sealed class MaxDetailController(Func<bool, IMaxDetailRenderSession?> openSession,
-    TimeSpan? confirmationTimeout = null)
+internal sealed partial class MaxDetailController(Func<bool, IMaxDetailRenderSession?> openSession,
+    TimeSpan? confirmationTimeout = null, Func<long>? continuationClock = null)
 {
     private readonly object _gate = new();
     private readonly TimeSpan _timeout = confirmationTimeout ?? TimeSpan.FromMilliseconds(1500);
@@ -83,6 +83,7 @@ internal sealed class MaxDetailController(Func<bool, IMaxDetailRenderSession?> o
             using var session = openSession(false);
             if (session is null)
             {
+                ClearAutoFollow();
                 _owned = null;
                 _requestedIdentity = null;
                 _returnOrigin = null;
@@ -93,18 +94,22 @@ internal sealed class MaxDetailController(Func<bool, IMaxDetailRenderSession?> o
             Observe(session, state, scene);
             var canEnable = session.Modes.CanEnable(state) && scene is not { Kind: MaxDetailSceneKind.Photo, Phase: not 0 };
             var requested = _requestedIdentity is not null;
+            var resuming = requested && _autoFollow is not null && _owned is null;
             var builtIn = _owned is null && _requestedIdentity is null && session.Modes.ProvidesDetail(state);
+            var canToggleBuiltIn = builtIn && DetailBaseline(session, state, scene, out _, out _);
             return new(_owned is not null, requested || canEnable || builtIn,
                 _owned is { PublicationFailed: true } ? "MAX DETAIL update was not verified; RESET STATE retries owned cleanup."
                 : _owned is { HistoryChanged: true } ? "The game changed scene history while full detail remains. OFF will not overwrite an unverified scene."
                 : _owned is not null && state.Pending != 0 ? "MAX DETAIL transition is still pending; wait before OFF or RESET STATE."
                 : _owned is not null ? "MAX DETAIL is owned by this tool; OFF, RESET STATE and closing restore the original mode."
+                : resuming ? "MAX DETAIL will resume automatically after Free Roam or Photo Mode finishes loading. OFF or RESET STATE cancels."
                 : _returnOrigin is { OwnsCache: true } ? "Photo Mode saved the MAX DETAIL override. RESET restores its normal return view before exit."
                 : _returnOrigin?.Photo is not null ? "The Photo Mode return view is tracked. RESET restores an owned override in the current view."
                 : requested ? "The game changed views. Press RESET to clear the earlier MAX DETAIL request without re-enabling it."
-                : builtIn ? "The game already supplies full car detail in this view; no override is needed."
+                : canToggleBuiltIn ? "Full detail is active. Click to turn it OFF in this view."
+                : builtIn ? "Full detail is active but its normal return view is not verified. Enter Free Roam once to establish the normal view."
                 : canEnable ? "MAX DETAIL captures and restores this view (Free Roam, Photo Mode or a mapped garage)."
-                : "MAX DETAIL requires a mapped view with no scene transition pending.", requested, builtIn);
+                : "MAX DETAIL requires a mapped view with no scene transition pending.", requested, builtIn, resuming, canToggleBuiltIn);
         }
     }
 
@@ -112,7 +117,25 @@ internal sealed class MaxDetailController(Func<bool, IMaxDetailRenderSession?> o
     {
         lock (_gate)
         {
-            if (!on) return RestoreCore();
+            if (!on)
+            {
+                ClearAutoFollow();
+                if (_owned is null && _returnOrigin is null)
+                {
+                    using var current = openSession(true);
+                    if (current is not null)
+                    {
+                        var observed = current.ReadState();
+                        var view = current.ReadScene();
+                        Observe(current, observed, view);
+                        if (current.Modes.ProvidesDetail(observed) && view is not null &&
+                            !TakeControlOfDetail(current, observed, view))
+                            return new(false, false, "The current full-detail view has no verified normal return. No render mode was changed.");
+                    }
+                }
+                return RestoreCore();
+            }
+            ClearAutoFollow();
             using var session = openSession(true);
             if (session is null) return new(false, false, "Game not running; MAX DETAIL was not changed.");
             var state = session.ReadState();
@@ -121,7 +144,12 @@ internal sealed class MaxDetailController(Func<bool, IMaxDetailRenderSession?> o
             if (_requestedIdentity is not null)
                 return new(false, true, "MAX DETAIL is already tracked; use OFF or RESET STATE first.");
             if (session.Modes.ProvidesDetail(state))
-                return new(true, false, "This view already has full car detail from the game; no render mode was changed.");
+            {
+                if (!TakeControlOfDetail(session, state, scene))
+                    return new(true, false, "This view already has full car detail from the game; no render mode was changed.");
+                ArmAutoFollow(session, state with { Current = _owned!.OriginalMode }, scene);
+                return new(true, true, "MAX DETAIL enabled; the current view is captured for OFF and automatic mode changes.");
+            }
             if (!session.Modes.CanEnable(state))
                 return new(false, false, "MAX DETAIL requires a mapped view. Wait for loading to finish.");
             if (scene is { Kind: MaxDetailSceneKind.Photo, Phase: not 0 })
@@ -129,7 +157,9 @@ internal sealed class MaxDetailController(Func<bool, IMaxDetailRenderSession?> o
             var detailMode = session.Modes.DetailFor(state.Current);
             _requestedIdentity = session.Identity;
             _owned = new(session.Identity, state.Current, state.Option, detailMode, detailMode, state.Current, Scene: scene);
-            return PublishAndConfirm(session, state, detailMode, 0);
+            var result = PublishAndConfirm(session, state, detailMode, 0);
+            if (result is { Success: true, On: true }) ArmAutoFollow(session, state, scene);
+            return result;
         }
     }
 
@@ -142,7 +172,7 @@ internal sealed class MaxDetailController(Func<bool, IMaxDetailRenderSession?> o
 
     internal MaxDetailResult Restore()
     {
-        lock (_gate) return RestoreCore();
+        lock (_gate) { ClearAutoFollow(); return RestoreCore(); }
     }
 
     private MaxDetailResult RestoreCore()
@@ -239,6 +269,9 @@ internal sealed class MaxDetailController(Func<bool, IMaxDetailRenderSession?> o
                 // A Photo-only override also needs its real exit destination.
                 // Native exit can briefly restore that mode before replaying 8.
                 _returnOrigin = new(session.Identity, photo.SavedReturnMode, 0, photo);
+            else if (requestedMode == _owned.DetailMode && _owned.Scene is { Kind: MaxDetailSceneKind.Photo, Phase: 0 } cached &&
+                cached.SavedReturnMode == session.Modes.Detail && KnownNormalReturn(session.Identity, cached) is { } normal)
+                _returnOrigin = new(session.Identity, normal, 0, cached, OwnsCache: true);
             return Confirm(session);
         }
         catch (Exception error)
@@ -288,6 +321,7 @@ internal sealed class MaxDetailController(Func<bool, IMaxDetailRenderSession?> o
 
     private void Observe(IMaxDetailRenderSession session, RenderModeState state, MaxDetailSceneState? scene)
     {
+        RememberNormalView(session, state, scene);
         var identity = session.Identity;
         if (_returnOrigin is { } origin)
         {
@@ -333,6 +367,7 @@ internal sealed class MaxDetailController(Func<bool, IMaxDetailRenderSession?> o
     {
         if (_requestedIdentity is { } requested && requested != identity)
         {
+            ClearAutoFollow();
             _owned = null;
             _requestedIdentity = null;
             _returnOrigin = null;

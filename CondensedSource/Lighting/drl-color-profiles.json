@@ -2148,6 +2148,157 @@
       ]
     },
     {
+      "Car": "BMW_M4CS_25",
+      "Materials": [
+        {
+          "Path": "Scene/Exterior/PrimaryLights/headlightL_a.modelbin",
+          "Id": 5,
+          "Name": "Emitter_CH1_a",
+          "Resource": "Game:\\Media\\cars\\_library\\materials\\_fmnext\\lamp\\emitter_ch1.materialbin",
+          "Tint": [
+            1.0,
+            0.92158186,
+            0.0,
+            1.0
+          ],
+          "Intensity": 1.0,
+          "TintPolicy": "AuthoredEmission",
+          "SourceTrigger": 13
+        },
+        {
+          "Path": "Scene/Exterior/PrimaryLights/headlightL_a.modelbin",
+          "Id": 3,
+          "Name": "Emitter_b",
+          "Resource": "Game:\\Media\\cars\\_library\\materials\\_fmnext\\lamp\\emitter_ch1.materialbin",
+          "Tint": [
+            0.71569353,
+            0.791298,
+            0.9646863,
+            1.0
+          ],
+          "Intensity": 2.0,
+          "TintPolicy": "AuthoredEmission"
+        },
+        {
+          "Path": "Scene/Exterior/PrimaryLights/headlightL_a.modelbin",
+          "Id": 10,
+          "Name": "Glass",
+          "Resource": "Game:\\Media\\cars\\_library\\materials\\_fmnext\\glass\\glass.materialbin",
+          "Tint": [
+            0.71569353,
+            0.791298,
+            0.9646863,
+            1.0
+          ],
+          "Intensity": 16.0,
+          "TintPolicy": "AuthoredEmission",
+          "EmissiveSwitch": true,
+          "LensTint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "LensTintSource": "CompiledWhite"
+        },
+        {
+          "Path": "Scene/Exterior/PrimaryLights/headlightR_a.modelbin",
+          "Id": 5,
+          "Name": "Emitter_CH1_a",
+          "Resource": "Game:\\Media\\cars\\_library\\materials\\_fmnext\\lamp\\emitter_ch1.materialbin",
+          "Tint": [
+            1.0,
+            0.92158186,
+            0.0,
+            1.0
+          ],
+          "Intensity": 1.0,
+          "TintPolicy": "AuthoredEmission",
+          "SourceTrigger": 13
+        },
+        {
+          "Path": "Scene/Exterior/PrimaryLights/headlightR_a.modelbin",
+          "Id": 3,
+          "Name": "Emitter_b",
+          "Resource": "Game:\\Media\\cars\\_library\\materials\\_fmnext\\lamp\\emitter_ch1.materialbin",
+          "Tint": [
+            0.71569353,
+            0.791298,
+            0.9646863,
+            1.0
+          ],
+          "Intensity": 2.0,
+          "TintPolicy": "AuthoredEmission"
+        },
+        {
+          "Path": "Scene/Exterior/PrimaryLights/headlightR_a.modelbin",
+          "Id": 10,
+          "Name": "Glass",
+          "Resource": "Game:\\Media\\cars\\_library\\materials\\_fmnext\\glass\\glass.materialbin",
+          "Tint": [
+            0.71569353,
+            0.791298,
+            0.9646863,
+            1.0
+          ],
+          "Intensity": 16.0,
+          "TintPolicy": "AuthoredEmission",
+          "EmissiveSwitch": true,
+          "LensTint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "LensTintSource": "CompiledWhite"
+        },
+        {
+          "Path": "Scene/Exterior/PrimaryLights/headlightL_a.modelbin",
+          "Id": 13,
+          "Name": "Glass_Detailed_CH1",
+          "Resource": "Game:\\Media\\cars\\_library\\materials\\_fmnext\\glass\\glass_detailed_ch1.materialbin",
+          "Tint": [
+            0.71569353,
+            0.791298,
+            0.9646863,
+            1.0
+          ],
+          "Intensity": 8,
+          "EmissiveSwitch": true,
+          "TintPolicy": "AuthoredEmission",
+          "LensTint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "SourceTrigger": 38
+        },
+        {
+          "Path": "Scene/Exterior/PrimaryLights/headlightR_a.modelbin",
+          "Id": 13,
+          "Name": "Glass_Detailed_CH1",
+          "Resource": "Game:\\Media\\cars\\_library\\materials\\_fmnext\\glass\\glass_detailed_ch1.materialbin",
+          "Tint": [
+            0.71569353,
+            0.791298,
+            0.9646863,
+            1.0
+          ],
+          "Intensity": 8,
+          "EmissiveSwitch": true,
+          "TintPolicy": "AuthoredEmission",
+          "LensTint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "SourceTrigger": 38
+        }
+      ]
+    },
+    {
       "Car": "BMW_M4GTS_16",
       "Materials": [
         {
@@ -5077,6 +5228,26 @@
             1.0
           ],
           "Intensity": 32.0
+        }
+      ]
+    },
+    {
+      "Car": "FER_PUROSANGUE_24",
+      "Materials": [
+        {
+          "Path": "Scene/Exterior/PrimaryLights/headlightL_a.modelbin",
+          "Id": 5,
+          "Name": "ID61_emitter_DRL",
+          "Resource": "Game:\\Media\\cars\\_library\\materials\\_fmnext\\lamp\\emitter_ch1.materialbin",
+          "Tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Intensity": 0.5,
+          "TintSource": "ShaderDefault",
+          "DefaultsKey": "emitter_ch1.white:c3ab547b8ce034550eb31c07dc0e5404fcc3ba3835990be47d1796b9f707279a:8d4ef07a59378e6862a1e9318b8b247100e7fc5e05954a8fdbe6ae6ea2a57178"
         }
       ]
     },
@@ -14518,153 +14689,69 @@
       ]
     },
     {
-      "Car": "BMW_M4CS_25",
+      "Car": "ZEN_TSRS_19",
       "Materials": [
         {
           "Path": "Scene/Exterior/PrimaryLights/headlightL_a.modelbin",
-          "Id": 5,
-          "Name": "Emitter_CH1_a",
+          "Id": 6,
+          "Name": "lights_smooth_CH1",
           "Resource": "Game:\\Media\\cars\\_library\\materials\\_fmnext\\lamp\\emitter_ch1.materialbin",
           "Tint": [
             1.0,
-            0.92158186,
-            0.0,
+            1.0,
+            1.0,
             1.0
           ],
-          "Intensity": 1.0,
-          "TintPolicy": "AuthoredEmission",
-          "SourceTrigger": 13
-        },
-        {
-          "Path": "Scene/Exterior/PrimaryLights/headlightL_a.modelbin",
-          "Id": 3,
-          "Name": "Emitter_b",
-          "Resource": "Game:\\Media\\cars\\_library\\materials\\_fmnext\\lamp\\emitter_ch1.materialbin",
-          "Tint": [
-            0.71569353,
-            0.791298,
-            0.9646863,
-            1.0
-          ],
-          "Intensity": 2.0,
-          "TintPolicy": "AuthoredEmission"
-        },
-        {
-          "Path": "Scene/Exterior/PrimaryLights/headlightL_a.modelbin",
-          "Id": 10,
-          "Name": "Glass",
-          "Resource": "Game:\\Media\\cars\\_library\\materials\\_fmnext\\glass\\glass.materialbin",
-          "Tint": [
-            0.71569353,
-            0.791298,
-            0.9646863,
-            1.0
-          ],
-          "Intensity": 16.0,
-          "TintPolicy": "AuthoredEmission",
-          "EmissiveSwitch": true,
-          "LensTint": [
-            1,
-            1,
-            1,
-            1
-          ],
-          "LensTintSource": "CompiledWhite"
+          "Intensity": 131072.0,
+          "TintSource": "ShaderDefault",
+          "DefaultsKey": "emitter_ch1.white:c3ab547b8ce034550eb31c07dc0e5404fcc3ba3835990be47d1796b9f707279a:8d4ef07a59378e6862a1e9318b8b247100e7fc5e05954a8fdbe6ae6ea2a57178"
         },
         {
           "Path": "Scene/Exterior/PrimaryLights/headlightR_a.modelbin",
-          "Id": 5,
-          "Name": "Emitter_CH1_a",
+          "Id": 6,
+          "Name": "lights_smooth_CH1",
           "Resource": "Game:\\Media\\cars\\_library\\materials\\_fmnext\\lamp\\emitter_ch1.materialbin",
           "Tint": [
             1.0,
-            0.92158186,
-            0.0,
+            1.0,
+            1.0,
             1.0
           ],
-          "Intensity": 1.0,
-          "TintPolicy": "AuthoredEmission",
-          "SourceTrigger": 13
+          "Intensity": 131072.0,
+          "TintSource": "ShaderDefault",
+          "DefaultsKey": "emitter_ch1.white:c3ab547b8ce034550eb31c07dc0e5404fcc3ba3835990be47d1796b9f707279a:8d4ef07a59378e6862a1e9318b8b247100e7fc5e05954a8fdbe6ae6ea2a57178"
         },
         {
-          "Path": "Scene/Exterior/PrimaryLights/headlightR_a.modelbin",
-          "Id": 3,
-          "Name": "Emitter_b",
-          "Resource": "Game:\\Media\\cars\\_library\\materials\\_fmnext\\lamp\\emitter_ch1.materialbin",
+          "Path": "Scene/Exterior/PrimaryLights/glassLHL_a.modelbin",
+          "Id": 0,
+          "Name": "gls_clear",
+          "Resource": "Game:\\Media\\cars\\_library\\materials\\_fmnext\\glass\\glass_projectorlens_ch1.materialbin",
           "Tint": [
             0.71569353,
             0.791298,
             0.9646863,
             1.0
           ],
-          "Intensity": 2.0,
-          "TintPolicy": "AuthoredEmission"
+          "Intensity": 8.0,
+          "TintSource": "ShaderDefault",
+          "DefaultsKey": "projectorlens_ch1.coolwhite:86935698a9a4a530fd7ca79f8588b632beb5a30e385a29d985ad668a7c90fcd9:2152427527b2d8ba8e19434ee21cd45c9ec70719345fa789e904ef67b8c66c1c",
+          "SourceTrigger": 64
         },
         {
-          "Path": "Scene/Exterior/PrimaryLights/headlightR_a.modelbin",
-          "Id": 10,
-          "Name": "Glass",
-          "Resource": "Game:\\Media\\cars\\_library\\materials\\_fmnext\\glass\\glass.materialbin",
+          "Path": "Scene/Exterior/PrimaryLights/glassRHL_a.modelbin",
+          "Id": 0,
+          "Name": "gls_clear",
+          "Resource": "Game:\\Media\\cars\\_library\\materials\\_fmnext\\glass\\glass_projectorlens_ch1.materialbin",
           "Tint": [
             0.71569353,
             0.791298,
             0.9646863,
             1.0
           ],
-          "Intensity": 16.0,
-          "TintPolicy": "AuthoredEmission",
-          "EmissiveSwitch": true,
-          "LensTint": [
-            1,
-            1,
-            1,
-            1
-          ],
-          "LensTintSource": "CompiledWhite"
-        },
-        {
-          "Path": "Scene/Exterior/PrimaryLights/headlightL_a.modelbin",
-          "Id": 13,
-          "Name": "Glass_Detailed_CH1",
-          "Resource": "Game:\\Media\\cars\\_library\\materials\\_fmnext\\glass\\glass_detailed_ch1.materialbin",
-          "Tint": [
-            0.71569353,
-            0.791298,
-            0.9646863,
-            1.0
-          ],
-          "Intensity": 8,
-          "EmissiveSwitch": true,
-          "TintPolicy": "AuthoredEmission",
-          "LensTint": [
-            1,
-            1,
-            1,
-            1
-          ],
-          "SourceTrigger": 38
-        },
-        {
-          "Path": "Scene/Exterior/PrimaryLights/headlightR_a.modelbin",
-          "Id": 13,
-          "Name": "Glass_Detailed_CH1",
-          "Resource": "Game:\\Media\\cars\\_library\\materials\\_fmnext\\glass\\glass_detailed_ch1.materialbin",
-          "Tint": [
-            0.71569353,
-            0.791298,
-            0.9646863,
-            1.0
-          ],
-          "Intensity": 8,
-          "EmissiveSwitch": true,
-          "TintPolicy": "AuthoredEmission",
-          "LensTint": [
-            1,
-            1,
-            1,
-            1
-          ],
-          "SourceTrigger": 38
+          "Intensity": 8.0,
+          "TintSource": "ShaderDefault",
+          "DefaultsKey": "projectorlens_ch1.coolwhite:86935698a9a4a530fd7ca79f8588b632beb5a30e385a29d985ad668a7c90fcd9:2152427527b2d8ba8e19434ee21cd45c9ec70719345fa789e904ef67b8c66c1c",
+          "SourceTrigger": 61
         }
       ]
     }

@@ -39,6 +39,16 @@ public partial class MainWindow : Window
     [
         "doorLF", "doorRF", "doorLR", "doorRR", "hood", "trunk", "aero", "headlights"
     ];
+    private static IEnumerable<string> ExplodePanelsForCar(string? carToken)
+    {
+        foreach (var panel in ExplodePanels) yield return panel;
+        if (VentAnimationPolicy.SupportsCar(carToken)) yield return "vents";
+        if (StorageAnimationPolicy.SupportsCar(carToken)) yield return "storage";
+        if (RoofAnimationPolicy.SupportsCar(carToken)) yield return "roof";
+    }
+
+    private static IEnumerable<string> ImplodePanelsForCar(string? carToken) =>
+        ExplodePanelsForCar(carToken);
 
     private readonly Dictionary<string, Button> _buttonsByAction = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, string> _baseLabels = new(StringComparer.OrdinalIgnoreCase);
@@ -57,12 +67,13 @@ public partial class MainWindow : Window
     private ulong? _sessionComponent;
     private string? _sessionCarToken;
     private bool _ownsPresentationFlag;
+    private readonly PanelPresentationTiming _panelPresentationTiming = new();
     private int _presentationRestoreGeneration;
     private bool _maxDetailOn;
     private bool _maxDetailRequested;
     private bool _maxDetailBuiltIn;
     private bool _maxDetailAvailable;
-    private NativeEngineStatus _engineStatus = new(false, false, "Ignition not ready");
+    private NativeEngineStatus _engineStatus = new(false, false, "Engine not ready");
     private NativeLightStatus _lightStatus = new(false, false, false, "Lighting not ready");
     private NativeSignalStatus _signalStatus = new(false, false, SignalMode.Off, "Signals not ready");
     private bool _closing;
@@ -124,7 +135,9 @@ public partial class MainWindow : Window
         WireActionButton(AllPanelsButton, "toggleall", "EXPLODE");
         WireActionButton(ResetButton, "resetstate", "RESET STATE");
         WireActionButton(MaxDetailButton, "maxdetail", "MAX DETAIL: OFF");
-        WireActionButton(IgnitionButton, "toggleengine", "IGNITION: —");
+        WireActionButton(EngineButton, "toggleengine", "ENGINE: —");
+        WireActionButton(DriverButton, "toggledriver", "HIDE DRIVER");
+        WireActionButton(WiperButton, "togglewipers", "WIPERS: AUTO");
         WireActionButton(DrlButton, "lightsdrl", "FRONT DRL: —");
         WireActionButton(RearDrlButton, "lightsrear", "REAR DRL: —");
         WireActionButton(HeadlightButton, "lightsheadlights", "HEADLIGHTS: —");
@@ -137,20 +150,25 @@ public partial class MainWindow : Window
         _actionButtons.Add(AllPanelsButton);
         _actionButtons.Add(ResetButton);
         _actionButtons.Add(MaxDetailButton);
-        _actionButtons.Add(IgnitionButton);
+        _actionButtons.Add(EngineButton);
+        _actionButtons.Add(DriverButton);
+        _actionButtons.Add(WiperButton);
         _actionButtons.AddRange([DrlButton, RearDrlButton, HeadlightButton, AllLightsButton]);
         _actionButtons.AddRange([LeftIndicatorButton, RightIndicatorButton, HazardsButton]);
         LoadHotkeys();
         LoadControllerBindings();
         InitializeDrlColors();
         InitializeLightFade();
+        InitializeWipers();
         RefreshAllLabels();
         _statusTimer.Tick += async (_, _) => await PollStatusAsync();
+        _maxDetailContinuationTimer.Tick += async (_, _) => await ContinueMaxDetailAsync();
         _controllerTimer.Tick += ControllerTimer_Tick;
         Loaded += async (_, _) =>
         {
             await PollStatusAsync();
             _statusTimer.Start();
+            _maxDetailContinuationTimer.Start();
             _controllerTimer.Start();
         };
         Closing += WindowClosing;
@@ -337,6 +355,8 @@ public partial class MainWindow : Window
             "resetstate" => ResetAsync(),
             "maxdetail" => MaxDetailAsync(),
             "toggleengine" => EngineAsync(),
+            "toggledriver" => DriverVisibilityAsync(),
+            "togglewipers" => WipersAsync(),
             "lightsdrl" or "lightsrear" or "lightsheadlights" or "lightsall" => LightsAsync(action.ToLowerInvariant()),
             "signalleft" or "signalright" or "signalhazards" => SignalsAsync(action.ToLowerInvariant()),
             _ when action.StartsWith("lightsgroup:", StringComparison.OrdinalIgnoreCase)
@@ -472,12 +492,15 @@ public partial class MainWindow : Window
         if (!await TryEnterActionAsync(action)) return;
         try
         {
+            if (RoofAnimationPolicy.IsAction(action))
+                RoofAnimationPolicy.EnsureEnabled(_sessionCarToken);
             CancelSignalPreparation();
             string message;
-            if (NativeCarControl.SupportedFreeRoamPanelActions.Contains(action, StringComparer.OrdinalIgnoreCase))
+            if (NativeCarControl.UsesFreeRoamPanelEvents(action, _sessionCarToken))
             {
                 CancelScheduledPresentationRestore();
                 message = await Task.Run(() => NativeCarControl.TriggerFreeRoamPanel(action));
+                _panelPresentationTiming.RecordAction(_sessionCarToken, action);
                 var opening = action.StartsWith("open", StringComparison.OrdinalIgnoreCase);
                 var panel = opening ? action[4..] : action[5..];
                 if (opening) { _openPanels.Add(panel); _ownsPresentationFlag = true; }
@@ -522,7 +545,8 @@ public partial class MainWindow : Window
             CancelSignalPreparation();
             CancelScheduledPresentationRestore();
             var message = await Task.Run(() => NativeCarControl.TriggerFreeRoamExplode(open: true));
-            foreach (var panel in ExplodePanels) _openPanels.Add(panel);
+            _panelPresentationTiming.RecordAction(_sessionCarToken, "explode");
+            foreach (var panel in ExplodePanelsForCar(_sessionCarToken)) _openPanels.Add(panel);
             _ownsPresentationFlag = true;
             RefreshAllLabels();
             SetControlsStatus(message, Good);
@@ -540,7 +564,8 @@ public partial class MainWindow : Window
             CancelScheduledPresentationRestore();
             if (_openPanels.Count == 0) { SetControlsStatus("no open panels tracked", Good); return; }
             var message = await Task.Run(() => NativeCarControl.TriggerFreeRoamExplode(open: false));
-            foreach (var panel in ExplodePanels) _openPanels.Remove(panel);
+            _panelPresentationTiming.RecordAction(_sessionCarToken, "implode");
+            foreach (var panel in ImplodePanelsForCar(_sessionCarToken)) _openPanels.Remove(panel);
             RefreshAllLabels();
             if (_openPanels.Count == 0)
             {
@@ -555,6 +580,7 @@ public partial class MainWindow : Window
 
     private async Task ResetAsync()
     {
+        _engineStartup.Cancel();
         if (!await TryEnterActionAsync("resetstate")) return;
         try
         {
@@ -566,7 +592,10 @@ public partial class MainWindow : Window
             var colorResult = await Task.Run(NativeCarControl.RestoreTrackedDrlColor);
             var signalResult = await Task.Run(NativeCarControl.RestoreTrackedSignals);
             var engineResult = await Task.Run(NativeCarControl.RestoreTrackedEngine);
+            var driverResult = await Task.Run(NativeCarControl.RestoreTrackedDriverVisibility);
+            var wiperResult = await Task.Run(NativeCarControl.RestoreTrackedWipers);
             var message = await Task.Run(NativeCarControl.RestoreFreeRoamPresentationFlag);
+            _panelPresentationTiming.Clear();
             var lightMessage = await Task.Run(NativeCarControl.RestoreTrackedLights);
             var windowMessage = await Task.Run(NativeCarControl.RestoreTrackedWindows);
             var detailResult = await Task.Run(NativeCarControl.RestoreTrackedMaxDetail);
@@ -576,8 +605,8 @@ public partial class MainWindow : Window
             RefreshAllLabels();
             _drlColorStatus = NativeCarControl.GetDrlColorStatus();
             RefreshDrlColorControls();
-            SetControlsStatus($"{message} {lightMessage} {windowMessage} {signalResult.Message} {colorResult.Message} {engineResult.Message} {detailResult.Message}",
-                signalResult.Success && colorResult.Success && engineResult.Success && detailResult.Success ? Good : Warn);
+            SetControlsStatus($"{message} {lightMessage} {windowMessage} {signalResult.Message} {colorResult.Message} {engineResult.Message} {driverResult.Message} {wiperResult.Message} {detailResult.Message}",
+                signalResult.Success && colorResult.Success && engineResult.Success && driverResult.Success && wiperResult.Success && detailResult.Success ? Good : Warn);
         }
         catch (Exception ex) { SetControlsStatus(ex.Message, Warn); }
         finally { _actionGate.Release(); await PollStatusAsync(); }
@@ -588,17 +617,20 @@ public partial class MainWindow : Window
     private void SchedulePresentationRestore()
     {
         var generation = ++_presentationRestoreGeneration;
-        _ = RestorePresentationAfterDelayAsync(generation);
+        var delay = _panelPresentationTiming.RestoreDelayMilliseconds;
+        SessionLog.Write("presentation_restore_scheduled", $"delayMs={delay}",
+            gamePid: _sessionProcessId, carToken: _sessionCarToken, component: _sessionComponent);
+        _ = RestorePresentationAfterDelayAsync(generation, delay);
     }
 
-    private async Task RestorePresentationAfterDelayAsync(int generation)
+    private async Task RestorePresentationAfterDelayAsync(int generation, int delayMilliseconds)
     {
-        await Task.Delay(3000);
+        await Task.Delay(delayMilliseconds);
         if (_closing || generation != _presentationRestoreGeneration) return;
         // Background cleanup may retry later, but must not queue an old write.
         if (!_actionGate.TryEnter())
         {
-            _ = RestorePresentationAfterDelayAsync(generation);
+            _ = RestorePresentationAfterDelayAsync(generation, _panelPresentationTiming.RestoreDelayMilliseconds);
             return;
         }
         try
@@ -607,6 +639,7 @@ public partial class MainWindow : Window
                 !_ownsPresentationFlag || _openPanels.Count != 0) return;
             CancelSignalPreparation();
             var restored = await Task.Run(NativeCarControl.RestoreFreeRoamPresentationFlag);
+            _panelPresentationTiming.Clear();
             _ownsPresentationFlag = false;
             SetControlsStatus(restored, Good);
         }
@@ -624,11 +657,13 @@ public partial class MainWindow : Window
         try
         {
             CancelSignalPreparation();
-            var turnOn = !_maxDetailRequested;
+            var turnOn = MaxDetailToggleRequestsOn();
             var result = await Task.Run(() => NativeCarControl.SetMaxDetail(turnOn));
             _maxDetailOn = result.On;
             _maxDetailRequested = result.On;
             _maxDetailBuiltIn = false;
+            _maxDetailCanToggleBuiltIn = false;
+            _maxDetailResuming = false;
             MaxDetailButton.Style = (Style)FindResource(_maxDetailOn ? "PinkFilled" : "GhostButton");
             RefreshLabel("maxdetail");
             SetControlsStatus(result.Message, result.Success ? Good : Warn);
@@ -639,8 +674,9 @@ public partial class MainWindow : Window
 
     private async Task EngineAsync()
     {
+        _engineStartup.Cancel();
         if (!await TryEnterActionAsync("toggleengine")) return;
-        IgnitionButton.IsEnabled = false;
+        EngineButton.IsEnabled = false;
         try
         {
             _engineStatus = await Task.Run(NativeCarControl.ToggleEngine);
@@ -656,15 +692,15 @@ public partial class MainWindow : Window
         finally
         {
             _actionGate.Release();
-            IgnitionButton.IsEnabled = !_closing && _engineStatus.Available;
+            EngineButton.IsEnabled = !_closing && _engineStatus.Available;
             await PollStatusAsync();
         }
     }
 
     private void RefreshEngineLabel()
     {
-        IgnitionButton.Style = (Style)FindResource(_engineStatus.Available && _engineStatus.On ? "PinkFilled" : "GhostButton");
-        IgnitionButton.ToolTip = _engineStatus.Message;
+        EngineButton.Style = (Style)FindResource(_engineStatus.Available && _engineStatus.On ? "PinkFilled" : "GhostButton");
+        EngineButton.ToolTip = _engineStatus.Message;
         RefreshLabel("toggleengine");
     }
 
@@ -854,7 +890,8 @@ public partial class MainWindow : Window
 
     private async Task PollStatusAsync()
     {
-        if (_polling || _closing || _lightStatus.Fading || _actionGate.IsManualBusy) return;
+        if (_polling || _closing || _continuingMaxDetail || _lightStatus.Fading || _actionGate.IsManualBusy) return;
+        NativeControlStatus? startupStatus = null;
         var generation = _actionGeneration;
         _polling = true;
         try
@@ -863,13 +900,17 @@ public partial class MainWindow : Window
             if (DeferStatusSnapshot(generation)) return;
             var status = await Task.Run(NativeCarControl.GetStatus);
             if (DeferStatusSnapshot(generation)) return;
-            var nextEngineStatus = status.Engine ?? new(false, false, "Ignition requires a loaded, supported player car.");
+            var nextEngineStatus = status.Engine ?? new(false, false, "Engine control requires a loaded, supported player car.");
             if (_engineStatus != nextEngineStatus)
                 SessionLog.Write("ignition_status_changed",
                     $"available={nextEngineStatus.Available}; on={nextEngineStatus.On}; {nextEngineStatus.Message}",
                     gamePid: status.ProcessId, carToken: status.CarToken, component: status.Component);
             _engineStatus = nextEngineStatus;
             RefreshEngineLabel();
+            _driverStatus = status.Driver ?? new(false, true, "Driver visibility requires a loaded supported car.");
+            RefreshDriverLabel();
+            _wiperStatus = status.Wipers ?? new(false, false, false, "Wipers require a loaded supported car.");
+            RefreshWiperControls();
             var lights = status.Ready
                 ? await Task.Run(NativeCarControl.GetLightStatus)
                 : new(false, false, false, "Lighting requires a loaded, supported player car.");
@@ -878,13 +919,7 @@ public partial class MainWindow : Window
             RefreshLightLabels();
             var detailStatus = await Task.Run(NativeCarControl.GetMaxDetailStatus);
             if (DeferStatusSnapshot(generation)) return;
-            _maxDetailOn = detailStatus.On;
-            _maxDetailRequested = detailStatus.Requested;
-            _maxDetailBuiltIn = detailStatus.BuiltIn;
-            _maxDetailAvailable = detailStatus.Available;
-            MaxDetailButton.Style = (Style)FindResource(_maxDetailOn || _maxDetailBuiltIn ? "PinkFilled" : "GhostButton");
-            MaxDetailButton.ToolTip = detailStatus.Message;
-            RefreshLabel("maxdetail");
+            ApplyMaxDetailStatus(detailStatus);
             if (_closing) return;
             if (_sessionProcessId != status.ProcessId || _sessionVehicle != status.Vehicle ||
                 _sessionComponent != status.Component ||
@@ -895,6 +930,7 @@ public partial class MainWindow : Window
                     $"{_sessionCarToken ?? "<none>"} -> {status.CarToken ?? "<none>"}; ready={status.Ready}; vehicle=0x{status.Vehicle:X}; maxDetail={_maxDetailOn}",
                     gamePid: status.ProcessId, carToken: status.CarToken, component: status.Component);
                 NativeCarControl.InvalidateWindowCache();
+                NativeCarControl.ReconcileTrackedWipers(status.ProcessId, status.Vehicle, status.Component, status.CarToken);
                 _bindingGeneration++;
                 CancelSignalPreparation();
                 _signalSearchNotice = null;
@@ -902,6 +938,7 @@ public partial class MainWindow : Window
                 await Task.Run(() => NativeCarControl.ReconcileTrackedDrlColor(
                     status.ProcessId, status.Vehicle, status.Component, status.CarToken));
                 CancelScheduledPresentationRestore();
+                _panelPresentationTiming.Clear();
                 _sessionProcessId = status.ProcessId;
                 _sessionVehicle = status.Vehicle;
                 _sessionComponent = status.Component;
@@ -933,7 +970,8 @@ public partial class MainWindow : Window
             if (status.Ready)
             {
                 foreach (var action in NativeCarControl.SupportedFreeRoamPanelActions
-                    .Where(action => action.StartsWith("open", StringComparison.OrdinalIgnoreCase)))
+                    .Where(action => action.StartsWith("open", StringComparison.OrdinalIgnoreCase) &&
+                        NativeCarControl.IsFreeRoamPanelActionAvailable(action, status.CarToken)))
                     if (_buttonsByAction.TryGetValue("toggle" + action[4..], out var b))
                         b.IsEnabled = true;
                 if (NativeCarControl.WindowControlsEnabled && status.WindowControlsMapped)
@@ -942,16 +980,19 @@ public partial class MainWindow : Window
                         if (_buttonsByAction.TryGetValue(
                             "togglewindow" + part.OpenAction["openwindow".Length..], out var b))
                             b.IsEnabled = true;
-                if (_buttonsByAction.TryGetValue("toggleroof", out var roof)) roof.IsEnabled = true;
+                RefreshRoofAvailability(true);
                 AllPanelsButton.IsEnabled = true;
                 ResetButton.IsEnabled = true;
-                IgnitionButton.IsEnabled = _engineStatus.Available;
+                EngineButton.IsEnabled = _engineStatus.Available;
+                DriverButton.IsEnabled = _driverStatus.Available;
+                WiperButton.IsEnabled = _wiperStatus.Available;
                 DrlButton.IsEnabled = _lightStatus.Available;
                 RearDrlButton.IsEnabled = _lightStatus.Available && _lightStatus.RearControlAvailable;
                 HeadlightButton.IsEnabled = _lightStatus.Available && _lightStatus.HeadlightControlAvailable;
                 AllLightsButton.IsEnabled = _lightStatus.Available;
                 SetSignalButtonsEnabled(_signalPreparation is null);
             }
+            startupStatus = status;
         }
         catch (Exception ex)
         {
@@ -960,6 +1001,7 @@ public partial class MainWindow : Window
             SetControlsStatus($"status check failed: {ex.Message}", Warn);
         }
         finally { _polling = false; }
+        if (startupStatus is not null) await StartEngineOnLaunchAsync(startupStatus);
     }
 
     // A poll begun before a button press must not overwrite its verified labels.
@@ -998,7 +1040,20 @@ public partial class MainWindow : Window
     private void SetActionsEnabled(bool enabled)
     {
         foreach (var b in _actionButtons) b.IsEnabled = enabled;
+        RefreshRoofAvailability(enabled);
+        RefreshWiperControls();
         if (!LightingFeaturePolicy.ExperimentalSignalsEnabled) SetSignalButtonsEnabled(false);
+    }
+
+    private void RefreshRoofAvailability(bool enabled)
+    {
+        if (!_buttonsByAction.TryGetValue("toggleroof", out var roof)) return;
+        var disabled = RoofAnimationPolicy.IsDisabledCar(_sessionCarToken);
+        roof.IsEnabled = enabled && !disabled;
+        roof.ToolTip = disabled
+            ? "Roof disabled for the One:1: some roof meshes remain visible."
+            : null;
+        ToolTipService.SetShowOnDisabled(roof, disabled);
     }
 
     private void SetControlsStatus(string text, Brush brush)
@@ -1049,6 +1104,10 @@ public partial class MainWindow : Window
             engine = new(false, "Ignition cleanup failed: " + ex.Message);
         }
         SessionLog.Write("exit_cleanup_step", $"ignition: success={engine.Success}; {engine.Message}");
+        var driver = NativeCarControl.RestoreTrackedDriverVisibility();
+        SessionLog.Write("exit_cleanup_step", $"driver: success={driver.Success}; {driver.Message}");
+        var wipers = NativeCarControl.RestoreTrackedWipers();
+        SessionLog.Write("exit_cleanup_step", $"wipers: success={wipers.Success}; {wipers.Message}");
         // Native ownership is also captured if a later trigger fails before
         // the UI marks its panel open. Restore only that captured ownership.
         try { SessionLog.Write("exit_cleanup_step", "presentation: " + NativeCarControl.RestoreFreeRoamPresentationFlag()); }
@@ -1056,9 +1115,10 @@ public partial class MainWindow : Window
         var detail = NativeCarControl.RestoreTrackedMaxDetail();
         SessionLog.Write("exit_cleanup_step", $"MAX DETAIL: success={detail.Success}; {detail.Message}");
         _openPanels.Clear();
+        _panelPresentationTiming.Clear();
         _ownsPresentationFlag = false;
-        var failures = new[] { colors, signals, lights, engine, detail }.Where(result => !result.Success).ToArray();
-        var cleanup = failures.Length == 0 ? new NativeLightActionResult(true, "Tracked lighting, ignition and MAX DETAIL restored or released to the game.")
+        var failures = new[] { colors, signals, lights, engine, driver, wipers, detail }.Where(result => !result.Success).ToArray();
+        var cleanup = failures.Length == 0 ? new NativeLightActionResult(true, "Tracked lighting, engine, driver visibility, wipers and MAX DETAIL restored or released to the game.")
             : new(false, string.Join(" ", failures.Select(result => result.Message)));
         SessionLog.Write("exit_lighting_cleanup", $"success={cleanup.Success}; elapsedMs={cleanupClock.ElapsedMilliseconds}; {cleanup.Message}");
         return cleanup;
@@ -1070,13 +1130,17 @@ public partial class MainWindow : Window
         e.Cancel = true;
         if (_closing) return;
         _closing = true;
+        _engineStartup.Cancel();
         _bindingGeneration++;
         CancelSignalPreparation();
         CancelScheduledPresentationRestore();
         CancelDrlColorPreparation();
         _drlColorTimer.Stop();
+        _wiperTimer.Stop();
+        WiperSpeedSlider.IsEnabled = false;
         LogLightingFrameTiming();
         _statusTimer.Stop();
+        _maxDetailContinuationTimer.Stop();
         _controllerTimer.Stop();
         UnregisterAllHotkeys();
         SetActionsEnabled(false);
@@ -1087,15 +1151,18 @@ public partial class MainWindow : Window
         try
         {
             var result = await Task.Run(RestoreOnExit);
-            if (!result.Success && MessageBox.Show(this,
+            if (!result.Success && (_installUpdateOnClose || MessageBox.Show(this,
                     result.Message + "\n\nWait for the current scene to finish loading and use RESET STATE to retry.\nExit anyway without verified cleanup?",
                     "Control cleanup not verified", MessageBoxButton.YesNo, MessageBoxImage.Warning,
-                    MessageBoxResult.No) != MessageBoxResult.Yes)
+                    MessageBoxResult.No) != MessageBoxResult.Yes))
             {
+                _installUpdateOnClose = false;
                 _closing = false;
                 _statusTimer.Start();
+                _maxDetailContinuationTimer.Start();
                 _controllerTimer.Start();
                 _drlColorTimer.Start();
+                RefreshWiperControls();
 
                 RegisterAllHotkeys();
                 SetControlsStatus(result.Message, Warn);
@@ -1108,8 +1175,23 @@ public partial class MainWindow : Window
             _actionGate.Release();
             if (closeAfterRestore)
             {
-                _exitRestored = true;
-                Close();
+                if (!StartPendingUpdate())
+                {
+                    _closing = false;
+                    _statusTimer.Start();
+                    _maxDetailContinuationTimer.Start();
+                    _controllerTimer.Start();
+                    _drlColorTimer.Start();
+                    RefreshWiperControls();
+                    RegisterAllHotkeys();
+                    UpdateNotice("Couldn’t start the update installer. Your current EXE is unchanged; try again.", true);
+                }
+                else
+                {
+                    _communityCancellation.Cancel();
+                    _exitRestored = true;
+                    Close();
+                }
             }
             else if (!_closing) _ = PollStatusAsync();
         }
@@ -1357,7 +1439,9 @@ public partial class MainWindow : Window
     // ================= labels & persistence =================
 
     private string GetBaseLabel(string action) =>
-        action == "toggleengine" ? "IGNITION: " + (!_engineStatus.Available ? "—" : _engineStatus.On ? "ON" : "OFF")
+        action == "toggleengine" ? "ENGINE: " + (!_engineStatus.Available ? "—" : _engineStatus.On ? "ON" : "OFF")
+        : action == "toggledriver" ? (_driverStatus.Visible ? "HIDE DRIVER" : "SHOW DRIVER")
+        : action == "togglewipers" ? "WIPERS: " + (_wiperStatus.NeedsReset ? "RESET" : _wiperStatus.Stopping ? "STOPPING" : _wiperStatus.Manual ? "ON" : "AUTO")
         : action == "signalhazards" && UsesDrlHazards ? DrlHazardsLabel
         : action is "signalleft" or "signalright" or "signalhazards"
             ? SignalPolicy.Label(action, _signalStatus)
@@ -1372,7 +1456,7 @@ public partial class MainWindow : Window
         action.Equals("toggleall", StringComparison.OrdinalIgnoreCase)
             ? (AreAllExplodePanelsOpen() ? "IMPLODE" : "EXPLODE")
         : action.Equals("maxdetail", StringComparison.OrdinalIgnoreCase)
-            ? (_maxDetailOn ? "MAX DETAIL: ON" : _maxDetailRequested ? "MAX DETAIL: RESET"
+            ? (_maxDetailOn || _maxDetailResuming || _maxDetailCanToggleBuiltIn ? "MAX DETAIL: ON" : _maxDetailRequested ? "MAX DETAIL: RESET"
                 : _maxDetailBuiltIn ? "MAX DETAIL: GAME" : "MAX DETAIL: OFF")
             : action.StartsWith("toggle", StringComparison.OrdinalIgnoreCase)
                 ? (Parts.FirstOrDefault(part =>

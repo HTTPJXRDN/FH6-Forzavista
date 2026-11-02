@@ -1,18 +1,18 @@
 # Forzavista Anywhere
 
-**Version 1.3.1.1** · Windows x64 · Forza Horizon 6
+**Version 1.3.1.3** · Windows x64 · Forza Horizon 6
 
-An external vehicle-control menu for Free Roam, with panel and window controls,
-DRL colors, smooth color cycles, strobe, fade timing, and reusable lighting presets.
+An external vehicle-control menu for Free Roam, with doors, panels, windows,
+DRL colors and effects, engine control, Hide Driver, and five-speed Wipers.
 
-Version 1.3.1.1 fixes side-window controls on Microsoft Store / Xbox app
-3.461.691.0 by using the detected platform mapping for window updates and
-restoration. RESET STATE also restores tracked side windows. Existing settings and
-lighting features are retained.
+This release updates game compatibility and includes the additional roof,
+storage, vent, aero, window and DRL mappings developed since v1.3.1.2.
+It also adds GitHub updates from inside the app, a Forza Mod Tool installer,
+and the Forza Mods Discord link.
 
 ## Download and start
 
-1. Download **Forzavista_v1.3.1.1.exe** from this repository's Releases page.
+1. Download **Forzavista_v1.3.1.3.exe** from this repository's Releases page.
 2. Load a car in Free Roam, then start the executable and wait for the ready status.
 3. Use the available controls. The version appears at the top right of the title bar.
 
@@ -25,12 +25,40 @@ the .NET SDK, or a separate `bin` folder.
 - Use **EXPLODE / IMPLODE** to operate supported panels together.
 - Hide or restore individual side windows in Free Roam, where the car provides them.
 - Toggle supported roofs, use **RESET STATE**, and enable **MAX DETAIL**.
+- Use **ENGINE** to stop/restart the engine and cut/restore drive power on the current Steam and Xbox app builds. RESET STATE and closing the tool restore the captured engine state.
+- Use **HIDE DRIVER / SHOW DRIVER** without changing the presentation mode or
+  stopping normal steering-wheel animation. RESET STATE and closing restore
+  the original driver visibility.
+- Use **WIPERS: ON / AUTO** with five speed steps: 1 Very slow, 2 Slow,
+  3 Normal (default), 4 Fast, and 5 Very fast. AUTO returns control to weather.
+  Turning OFF finishes the current sweep and parks smoothly; press again
+  while STOPPING to resume. Engine OFF parks them; ON resumes manual wiping.
+  RESET STATE and closing restore immediately.
 - Assign keyboard keys or Xbox controller combinations. Shared bindings operate
   several controls together; shortcuts activate only while the game is focused.
 
 For bindings, enable **SET BINDING**, click an action, and press the desired key
 or controller combination. Right-click an action in binding mode to clear it.
 **CLEAR ALL BINDINGS** clears the full set.
+
+## Updates and project tools
+
+The top-right header shows the running version, **Check for updates**, the
+**Forza Mod Tool logo**, and the **Discord icon**, in that order.
+
+- **Check for updates** checks this project's latest stable GitHub release.
+  Download the update, then choose **Restart & install**. Forzavista restores
+  tracked game controls before replacing its EXE and reopening. Downloads are
+  checked against their published size, SHA256 and executable version; the
+  previous EXE is backed up under `%TEMP%\Forzavista\Updates`.
+- **Forza Mod Tool logo** checks the official Mod Tool release, lets you choose
+  the parent folder for a new `ForzaModTool` installation, and asks you to
+  confirm the destination before downloading. Existing installations are not
+  overwritten. After installation, the logo can launch the tool.
+- **Discord icon** opens the [Forza Mods Discord](https://discord.gg/forzamods).
+
+Updates use [Forzavista Releases](https://github.com/HTTPJXRDN/FH6-Forzavista/releases).
+The companion installer uses [Forza Mod Tool Releases](https://github.com/HTTPJXRDN/Forza-Mod-Tool/releases).
 
 ## Lighting
 
@@ -52,27 +80,30 @@ Opening the tool or switching cars does not automatically apply a lighting effec
 Keep the engine running for headlight/rear-light control and native strobe.
 Turn **FRONT DRL** on to see DRL effects. Native timing uses the game's timing;
 the speed slider applies to custom strobe. Headlight and rear-light colors are
-not customizable in this release. Hazards and turn signals are deferred.
+not customizable in this release.
 
-The DRL catalog contains **292 candidate vehicles and 944 material entries**.
-It includes multiple shader families, inherited colors, the M2 FE, and the PG bus.
-**46 vehicles have user-confirmed color tests**; the entire catalog has not been
-visually tested. Availability depends on the loaded car's validated materials.
+The DRL catalog contains **295 candidate vehicles and 957 material entries**,
+including M4 CS, GR GT, M2 FE, PG bus, Purosangue and Zenvo TSR-S. Candidate
+coverage is not a claim that every car was visually tested. Availability depends
+on the loaded car's validated materials. Headlight RGB remains experimental
+research and is not included in this release.
 
 ## Game compatibility
 
-| Game build | Vehicle controls | New lighting features |
-| --- | --- | --- |
-| Steam 6.461.691.0 | Mapped | Mapped |
-| Microsoft Store / Xbox app 3.461.691.0 | Mapped | Mapped |
-| Steam 6.440.853.0 | Retained | Not mapped |
-| Microsoft Store / Xbox app 3.440.853.0 | Retained | Not mapped |
-| Steam 6.430.771.0 | Retained; no window controls | Not mapped |
+| Game build | Vehicle controls | DRL effects | Hide Driver / Wipers |
+| --- | --- | --- | --- |
+| Steam 6.479.874.0 | Mapped | Mapped | Mapped |
+| Microsoft Store / Xbox app 3.479.874.0 | Mapped | Mapped | Mapped |
+| Steam 6.461.691.0 | Retained | Retained | Mapped |
+| Microsoft Store / Xbox app 3.461.691.0 | Retained | Retained | Not mapped |
+| Steam 6.440.853.0 | Retained | Not mapped | Not mapped |
+| Microsoft Store / Xbox app 3.440.853.0 | Retained | Not mapped | Not mapped |
+| Steam 6.430.771.0 | Retained; no window controls | Not mapped | Not mapped |
 
-Xbox app support means the Windows PC version, not an Xbox console. Unknown
-game builds are rejected. Xbox E60 M5 fixed color, RGB, and native strobe were
-visually confirmed, with stock colors restored after every test. Steam lighting
-has been checked across the user-confirmed cars above.
+Xbox app support means the Windows PC version. Unknown game builds are rejected.
+The wiper inventory identifies authored animations on 647 cars; it is not a
+claim that every car has had an individual visual test. Unsupported controls
+stay unavailable.
 
 ## Notes
 
@@ -84,7 +115,13 @@ has been checked across the user-confirmed cars above.
 - Maximum brightness can wash colors toward white. Daytime visibility varies by car.
 - If a part animation behaves unexpectedly, use **RESET STATE**. At night, the
   game's automatic lights may reopen pop-up headlights.
-- Max Detail can affect world detail too. Toggle it again after Photo Mode if needed.
+- MAX DETAIL automatically cleans up and resumes an enabled request when
+  switching between Free Roam and Photo Mode. You can turn it ON/OFF in either
+  view; OFF and RESET cancel the request. Loading or an unrecognized scene may
+  require waiting until the game settles.
+- The One:1 roof remains disabled because its full mesh set does not remove.
+- ENGINE OFF can still permit movement from a dead stop. This is not a complete
+  vehicle immobilizer.
 
 Bindings, lighting preferences, and presets normally live in
 `%APPDATA%\ForzavistaFreeRoam`. Presets use `lighting-presets.json` and keep a
@@ -115,25 +152,54 @@ investigation; these guards have not been established as its complete fix.
 
 ## Screenshots
 
-<img src="assets/photos/Forza%20Horizon%206%2010_7_2026%209_00_48%20PM.jpg" alt="BMW with cyan DRL rings and front doors open" width="820">
+<img src="CondensedSource/assets/photos/Forza%20Horizon%206%2010_7_2026%209_00_48%20PM.jpg" alt="BMW with cyan DRL rings and front doors open" width="820">
 
-<img src="assets/photos/Forza%20Horizon%206%2010_7_2026%208_54_09%20PM.jpg" alt="Audi RS6 with pink front DRLs" width="820">
+<img src="CondensedSource/assets/photos/Forza%20Horizon%206%2010_7_2026%208_54_09%20PM.jpg" alt="Audi RS6 with pink front DRLs" width="820">
 
 <details>
 <summary>More colors and vehicle controls</summary>
 
-<table><tr><td><img src="assets/photos/Forza%20Horizon%206%2010_7_2026%208_52_45%20PM.jpg" alt="Red DRLs" width="410"><br>Red DRLs</td><td><img src="assets/photos/Forza%20Horizon%206%2010_7_2026%208_52_52%20PM.jpg" alt="Blue DRLs" width="410"><br>Blue DRLs</td></tr></table>
+<table><tr><td><img src="CondensedSource/assets/photos/Forza%20Horizon%206%2010_7_2026%208_52_45%20PM.jpg" alt="Red DRLs" width="410"><br>Red DRLs</td><td><img src="CondensedSource/assets/photos/Forza%20Horizon%206%2010_7_2026%208_52_52%20PM.jpg" alt="Blue DRLs" width="410"><br>Blue DRLs</td></tr></table>
 
-<table><tr><td><img src="assets/photos/Forza%20Horizon%206%2010_7_2026%208_53_01%20PM.jpg" alt="Green DRLs" width="410"><br>Green DRLs</td><td><img src="assets/photos/Forza%20Horizon%206%2010_7_2026%208_53_16%20PM.jpg" alt="Pink DRLs" width="410"><br>Pink DRLs</td></tr></table>
+<table><tr><td><img src="CondensedSource/assets/photos/Forza%20Horizon%206%2010_7_2026%208_53_01%20PM.jpg" alt="Green DRLs" width="410"><br>Green DRLs</td><td><img src="CondensedSource/assets/photos/Forza%20Horizon%206%2010_7_2026%208_53_16%20PM.jpg" alt="Pink DRLs" width="410"><br>Pink DRLs</td></tr></table>
 
-<table><tr><td><img src="assets/photos/Forza%20Horizon%206%2010_7_2026%208_53_26%20PM.jpg" alt="Rear lamps switched off" width="410"><br>Rear lamps switched off</td><td><img src="assets/photos/Forza%20Horizon%206%2010_7_2026%208_55_43%20PM.jpg" alt="Lamborghini with blue DRLs and open doors" width="410"><br>Lamborghini with blue DRLs and open doors</td></tr></table>
+<table><tr><td><img src="CondensedSource/assets/photos/Forza%20Horizon%206%2010_7_2026%208_53_26%20PM.jpg" alt="Rear lamps switched off" width="410"><br>Rear lamps switched off</td><td><img src="CondensedSource/assets/photos/Forza%20Horizon%206%2010_7_2026%208_55_43%20PM.jpg" alt="Lamborghini with blue DRLs and open doors" width="410"><br>Lamborghini with blue DRLs and open doors</td></tr></table>
 
-<img src="assets/photos/Forza%20Horizon%206%2010_7_2026%208_56_13%20PM.jpg" alt="Lamborghini with doors and engine cover open" width="820">
+<img src="CondensedSource/assets/photos/Forza%20Horizon%206%2010_7_2026%208_56_13%20PM.jpg" alt="Lamborghini with doors and engine cover open" width="820">
 
-<table><tr><td><img src="assets/photos/Forza%20Horizon%206%209_22_2026%204_26_47%20PM.jpg" alt="Aston Martin with a door open" width="410"><br>Aston Martin with a door open</td><td><img src="assets/photos/Forza%20Horizon%206%209_22_2026%209_36_13%20PM.jpg" alt="Audi with all doors and hood open" width="410"><br>Audi with all doors and hood open</td></tr></table>
+<table><tr><td><img src="CondensedSource/assets/photos/Forza%20Horizon%206%209_22_2026%204_26_47%20PM.jpg" alt="Aston Martin with a door open" width="410"><br>Aston Martin with a door open</td><td><img src="CondensedSource/assets/photos/Forza%20Horizon%206%209_22_2026%209_36_13%20PM.jpg" alt="Audi with all doors and hood open" width="410"><br>Audi with all doors and hood open</td></tr></table>
 
 </details>
+
+## Build from source
+
+Install the .NET 10 SDK with Windows desktop support, then run:
+
+```powershell
+dotnet build .\ForzavistaFreeRoam.csproj -c Release
+dotnet publish .\ForzavistaFreeRoam.csproj -c Release -p:PublishProfile=FolderProfile
+```
+
+The publish profile creates a self-contained Windows x64 executable.
+
+## License
+
+Copyright (c) 2026 JXRDN. Released under the custom
+[Forzavista Source-Available License](LICENSE).
+
+- Free for personal, noncommercial use, including private modifications.
+- Reusing code in another tool or project, publishing modified versions, or
+  redistributing copies requires **prior written permission from JXRDN**.
+- Approved reuse must retain the license and notices, credit JXRDN, and link
+  back to this repository. **Credit alone is not permission.**
+- **No resale or paid distribution**, including paid tools or bundles that
+  contain reused code.
+
+The full license controls. Third-party materials retain their owners' rights.
+This project is source-available under these restrictions.
 
 ## Credits
 
 JXRDN for UI design and reverse engineering, with AI assistance on probes and implementation.
+
+See [CHANGELOG.md](CHANGELOG.md) for release history.

@@ -60,6 +60,16 @@ internal static class DrlColorProfileCatalog
 
     internal static bool IsSuppressedDrlOverlay(DrlColorMaterialProfile profile) => profile.SourceTrigger == 38;
 
+    // Exact Zenvo lens layers use mixed native DRL branches at half strength.
+    // Fresh source61/64 definitions prove DaytimeRL * .5; headlights remain a
+    // separate output. During an effect these lenses follow15/49, then restore.
+    internal static bool IsZenvoDrlLens(DrlColorMaterialProfile p) => p.Id == 0 && p.Name == "gls_clear" &&
+        string.Equals(p.Resource, ProjectorLensResource, StringComparison.OrdinalIgnoreCase) && p.Intensity == 8 &&
+        p.Channel == "Emission" && p.TintSource == "ShaderDefault" && p.DefaultsKey == ProjectorLensDefaultsKey &&
+        p.Tint.SequenceEqual(new float[] { .71569353f, .791298f, .9646863f, 1 }) &&
+        (p.SourceTrigger == 64 && p.Path.Replace('/', '\\').Equals(@"Scene\Exterior\PrimaryLights\glassLHL_a.modelbin", StringComparison.OrdinalIgnoreCase) ||
+         p.SourceTrigger == 61 && p.Path.Replace('/', '\\').Equals(@"Scene\Exterior\PrimaryLights\glassRHL_a.modelbin", StringComparison.OrdinalIgnoreCase));
+
     internal static string NormalizeCar(string car)
     {
         if (string.IsNullOrWhiteSpace(car) || car.Length > 96 ||
@@ -100,7 +110,7 @@ internal static class DrlColorProfileCatalog
             profile.LensTint is not null && profile.LensTint.SequenceEqual(new float[] { 1, 1, 1, 1 }) &&
             (path.Equals(@"Scene\Exterior\PrimaryLights\headlightL_a.modelbin", StringComparison.OrdinalIgnoreCase) ||
                 path.Equals(@"Scene\Exterior\PrimaryLights\headlightR_a.modelbin", StringComparison.OrdinalIgnoreCase));
-        if (profile.SourceTrigger != 15 && !(supplemental || overlay))
+        if (profile.SourceTrigger != 15 && !(supplemental || overlay || IsZenvoDrlLens(profile)))
             throw new InvalidOperationException("Supplemental DRL source is not an exact reviewed strip.");
         var regularEmitter = string.Equals(resource, RegularEmitterResource, StringComparison.OrdinalIgnoreCase);
         var emitter = (ch1Emitter || regularEmitter) &&
@@ -203,14 +213,19 @@ internal static class DrlColorProfileCatalog
             var car = NormalizeCar(entry.Car);
             var materialKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var materials = entry.Materials.Select(ValidateProfile).ToArray();
-            if (materials.Any(p => p.SourceTrigger != 15) &&
-                (car != "BMW_M4CS_25" || materials.Length != 8 ||
-                    materials.Count(p => p.SourceTrigger == 13) != 2 ||
-                    materials.Count(p => p.SourceTrigger == 38) != 2 ||
-                    new[] { "headlightL_a.modelbin", "headlightR_a.modelbin" }.Any(file =>
-                        !new uint[] { 3, 5, 10, 13 }.All(id => materials.Any(p => p.Id == id &&
-                            System.IO.Path.GetFileName(p.Path).Equals(file, StringComparison.OrdinalIgnoreCase))))))
-                throw new InvalidOperationException("Supplemental DRLs require the complete exact M4 CS lamp set.");
+            var completeM4 = car == "BMW_M4CS_25" && materials.Length == 8 &&
+                    materials.Count(p => p.SourceTrigger == 13) == 2 &&
+                    materials.Count(p => p.SourceTrigger == 38) == 2 &&
+                    new[] { "headlightL_a.modelbin", "headlightR_a.modelbin" }.All(file =>
+                        new uint[] { 3, 5, 10, 13 }.All(id => materials.Any(p => p.Id == id &&
+                            System.IO.Path.GetFileName(p.Path).Equals(file, StringComparison.OrdinalIgnoreCase))));
+            var completeZenvo = car == "ZEN_TSRS_19" && materials.Length == 4 &&
+                materials.Count(IsZenvoDrlLens) == 2 && new[] { "L", "R" }.All(side =>
+                    materials.Any(p => p.SourceTrigger == 15 && p.Id == 6 && p.Name == "lights_smooth_CH1" &&
+                        p.Resource == EmitterResource && p.Intensity == 131072 &&
+                        p.Path.Equals($@"Scene\Exterior\PrimaryLights\headlight{side}_a.modelbin", StringComparison.OrdinalIgnoreCase)));
+            if (materials.Any(p => p.SourceTrigger != 15) && !(completeM4 || completeZenvo))
+                throw new InvalidOperationException("Alternate DRLs require the complete exact reviewed lamp set.");
             foreach (var material in materials)
                 if (!materialKeys.Add(material.Path + "\n" + material.Id))
                     throw new InvalidOperationException("The DRL color catalog contains a duplicate material.");

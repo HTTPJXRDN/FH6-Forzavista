@@ -1,0 +1,91 @@
+Forzavista Source-Available License
+Version 1.0
+
+Copyright (c) 2026 JXRDN
+All rights reserved except as expressly granted below.
+
+1. Scope
+
+This license applies to the original Forzavista source code, executables and
+documentation in this repository to the extent that JXRDN owns the applicable
+rights (the "Software"). It grants no ownership of the Software.
+
+Third-party code, dependencies, game content, screenshots of game content,
+trademarks and other third-party materials are not licensed by this document.
+Their respective owners' rights and applicable terms continue to apply.
+
+2. Free personal use
+
+Provided that you comply with this license, you may download, inspect, study,
+compile and run the Software for your own personal, noncommercial use, free of
+charge. You may modify your private copy for that same personal use.
+
+This permission does not include incorporating the Software or its code into
+another tool or project, publishing modified versions, or redistributing copies.
+Those activities require the permission described in section 3, even when free.
+You may freely share links to the official repository and its releases:
+https://github.com/HTTPJXRDN/FH6-Forzavista
+
+3. Permission required for reuse and distribution
+
+Before reusing any of the Software's code in another tool or project, or
+publishing or distributing the Software or a modified version, you must obtain
+prior written permission from JXRDN. A written message from JXRDN identifying
+the approved project and use is sufficient for this permission requirement.
+Silence, public source availability, and providing credit are not permission.
+
+Any permitted reuse or distribution is conditional on all of the following:
+
+- Keep this license and the existing copyright and attribution notices with
+  the reused code and any distributed source or executable.
+- Give visible credit in the receiving project's README or documentation and
+  in its application credits/About view, if one exists. Include:
+  "Contains code from Forzavista by JXRDN, used with permission."
+  Include a link to the official repository above.
+- Identify your modifications and do not imply that JXRDN authored, endorsed
+  or supports your project or modified version.
+- Follow the scope of the written permission and the no-sale conditions below.
+
+Permission to reuse or distribute does not waive attribution or permit resale.
+You may not grant others broader rights to JXRDN's code than you received.
+
+4. No sale or paid distribution
+
+You may not sell, resell, rent, sublicense for a fee, or otherwise charge for
+the Software, copies, modified versions, or products containing reused portions
+of its code. This prohibition includes charging for downloads, access,
+subscriptions or licenses, and including the Software or reused code in a paid
+product, paid bundle, or an item available only after payment or purchase.
+Calling a required payment a donation does not make it permissible.
+
+These conditions apply to both original and modified versions, including any
+reuse approved under section 3. No right to sell or charge is granted here.
+
+5. Reserved rights and platform rights
+
+All rights not expressly granted remain reserved. This license does not grant
+rights to the Forzavista name or logos for branding another product, or rights
+to any third-party trademarks or game content.
+
+Nothing here limits rights provided by applicable law or rights to view and
+fork a public repository under GitHub's applicable Terms of Service. A GitHub
+fork does not itself grant permission for other reuse or distribution.
+This license does not revoke rights already granted under any earlier license.
+
+6. End of permission
+
+Permissions granted by this license end automatically if you violate its
+conditions. You must then stop activities that rely on those permissions.
+No rights beyond those allowed by applicable law survive that termination.
+
+7. No warranty; limitation of liability
+
+To the extent permitted by applicable law, the Software is supplied "as is"
+without warranties, including warranties of fitness for a particular purpose,
+merchantability or noninfringement. You use it at your own risk. JXRDN and the
+contributors are not liable for losses, damages, claims or costs arising from
+the Software or its use to the extent such liability may lawfully be excluded.
+
+This is a custom source-available license, not an OSI-approved open-source
+license. Requests for reuse or distribution permission should be directed to
+JXRDN through the official project's contact channels.

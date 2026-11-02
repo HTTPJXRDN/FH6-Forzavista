@@ -49,6 +49,51 @@ internal static class GameBuildProfiles
     [
         new()
         {
+            Name = "Microsoft Store 3.479.874.0",
+            PeTimestamp = 0x6AE12FDA, SizeOfImage = 0xB3D9000,
+            MaxDetailModes = new(6, 9, 13, 8),
+            MaxDetailScenes = new(0xA8FBD18, 0x6C43568, 0x70D7730, 0x70D7CA8, 0x7097278, 0x7011278, 0x706F5D0),
+            RootRegistryRva = 0xA8A3AF8,
+            SlotIndexRva = 0xAB17A88,
+            SubscriptionVtableRva = 0x6D00D20,
+            CallbackVtableRva = 0x6C40858,
+            CallbackInterfaceVtableRva = 0x6C40898,
+            LambdaVtableRva = 0x6FBA3E8,
+            HandlerRva = 0x4A47AC0,
+            OwnerVtableRva = 0x6FB9568,
+            BooleanTriggerSetterRva = 0x2A1CD40,
+            RenderSystemGlobalRva = 0xA8CC858,
+            CarRenderModelWrapperVtableRva = 0x65CF4C8,
+            CarModelInstanceVtableRva = 0x647DD08,
+            CarModelResourceVtableRva = 0x647DB78,
+            LightEvaluatorRva = 0x2A2ED70,
+            LightVehicleVtableRva = 0x64ACCB0
+        },
+        new()
+        {
+            Name = "Steam 6.479.874.0",
+            Sha256 = "28FE0814168D474F162592D5568479554882D82C6CA6575965B25BBBDFFA89F0",
+            PeTimestamp = 0x6AE1301C, SizeOfImage = 0xB3EE000,
+            MaxDetailModes = new(6, 9, 13, 8),
+            MaxDetailScenes = new(0xA905918, 0x6C58E28, 0x70EBB30, 0x70EC0A8, 0x70AB5C0, 0x70255C0, 0x7083950),
+            RootRegistryRva = 0xA8ACA28,
+            SlotIndexRva = 0xAB224A8,
+            SubscriptionVtableRva = 0x6D150A8,
+            CallbackVtableRva = 0x6C56118,
+            CallbackInterfaceVtableRva = 0x6C56158,
+            LambdaVtableRva = 0x6FCE738,
+            HandlerRva = 0x4AB46B0,
+            OwnerVtableRva = 0x6FCD8B8,
+            BooleanTriggerSetterRva = 0x2A9C000,
+            RenderSystemGlobalRva = 0xA8D60D8,
+            CarRenderModelWrapperVtableRva = 0x65E44C8,
+            CarModelInstanceVtableRva = 0x6492F08,
+            CarModelResourceVtableRva = 0x6492D78,
+            LightEvaluatorRva = 0x2AAE030,
+            LightVehicleVtableRva = 0x64C1EB0
+        },
+        new()
+        {
             Name = "Steam 6.430.771.0",
             Sha256 = "B62B5EC1933B2D11A6B80941AE0D2B38C4A5AAEFDD880E487453D178081D7B44",
             PeTimestamp = 0x6A8B7D44,

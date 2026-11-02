@@ -56,6 +56,7 @@ internal sealed class DrlColorRoute
         internal float? IndicatorIntensity;
         internal float[]? IndicatorTint;
         internal uint NormalTrigger;
+        internal float ColorScale = 1;
         internal bool SuppressedOverlay;
         internal int[] AllowedOffsets => SuppressedOverlay ? [Layout.Trigger] :
             IndicatorOutput is null ? Layout.OwnedOffsets : [.. Layout.OwnedOffsets, Layout.Intensity];
@@ -151,8 +152,10 @@ internal sealed class DrlColorRoute
         var indicatorRows = indicators?.Select(AmberSignalProfileCatalog.ValidateMaterial).ToArray();
         var qualified = indicatorRows?.Select(r => r.Material).ToArray() ?? profiles.Select(DrlColorProfileCatalog.ValidateProfile).ToArray();
         var supplemental = qualified.Any(p => p.SourceTrigger != 15);
-        Require(!supplemental || !indicatorRouting && sourceTrigger == 15 && carKey == "BMW_M4CS_25",
-            "Supplemental DRL routing requires the exact M4 CS.");
+        Require(!supplemental || !indicatorRouting && sourceTrigger == 15 &&
+            (carKey == "BMW_M4CS_25" && qualified.All(p => p.SourceTrigger is 15 or 13 or 38) ||
+             carKey == "ZEN_TSRS_19" && qualified.All(p => p.SourceTrigger == 15 || DrlColorProfileCatalog.IsZenvoDrlLens(p))),
+            "Alternate DRL routing requires the exact reviewed car and layers.");
         var profileKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var profile in qualified)
             Require(profileKeys.Add(profile.Path + "\n" + profile.Id), "Duplicate DRL color material candidates.");
@@ -195,7 +198,7 @@ internal sealed class DrlColorRoute
             foreach (var profile in expected[path])
             {
                 var indicator = indicatorRows?.Single(r => r.Material.Path.Equals(profile.Path, StringComparison.OrdinalIgnoreCase) && r.Material.Id == profile.Id);
-                var expectedSourceTrigger = indicator?.SourceTrigger ?? (profile.SourceTrigger is 13 or 38 ? profile.SourceTrigger : sourceTrigger);
+                var expectedSourceTrigger = indicator?.SourceTrigger ?? (profile.SourceTrigger != 15 ? profile.SourceTrigger : sourceTrigger);
                 var layout = profile.Resource == DrlColorProfileCatalog.EmitterResource ||
                     profile.Resource == DrlColorProfileCatalog.RegularEmitterResource ? EmitterLayout :
                     profile.Resource == DrlColorProfileCatalog.ProjectorLensResource ? ProjectorLensLayout :
@@ -337,7 +340,8 @@ internal sealed class DrlColorRoute
                     Original = original, Last = original.ToArray(), Flags = Bytes(material + 0x80, 1)[0],
                     IndicatorOutput = indicator?.TargetTrigger, IndicatorIntensity = indicator?.LitIntensity,
                     IndicatorTint = indicator?.LitTint?.ToArray(),
-                    NormalTrigger = profile.SourceTrigger == 38 ? 0u : profile.SourceTrigger == 13 ? 15u : expectedSourceTrigger,
+                    NormalTrigger = profile.SourceTrigger == 38 ? 0u : profile.SourceTrigger != 15 ? 15u : expectedSourceTrigger,
+                    ColorScale = DrlColorProfileCatalog.IsZenvoDrlLens(profile) ? .5f : 1,
                     SuppressedOverlay = DrlColorProfileCatalog.IsSuppressedDrlOverlay(profile)
                 });
             }
@@ -478,7 +482,7 @@ internal sealed class DrlColorRoute
                 var offset = target.Layout.ColorOffsets[index];
                 // Boost emission RGB only. A separately owned diffuse surface
                 // keeps its hue and remains at or below its existing 1x ceiling.
-                var value = values[index % 3];
+                var value = values[index % 3] * (index < 3 ? target.ColorScale : 1);
                 if (index >= 3) value /= Math.Max(1f, values.Max());
                 var desired = BitConverter.GetBytes(value);
                 if (target.Last.AsSpan(offset, 4).SequenceEqual(desired)) continue;

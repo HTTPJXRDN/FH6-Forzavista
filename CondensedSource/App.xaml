@@ -157,6 +157,17 @@
       </Setter>
     </Style>
 
+    <Style x:Key="CommunityIconButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+      <Setter Property="Width" Value="34"/>
+      <Setter Property="Height" Value="30"/>
+      <Setter Property="Padding" Value="2"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Foreground" Value="{StaticResource Pink}"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="ToolTipService.InitialShowDelay" Value="250"/>
+    </Style>
+
     <!-- ===== Pink-outlined button ===== -->
     <Style x:Key="PinkButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
       <Setter Property="Foreground" Value="{StaticResource Pink}"/>

@@ -28,6 +28,7 @@
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto"/>
         <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
         <RowDefinition Height="*"/>
       </Grid.RowDefinitions>
 
@@ -45,11 +46,6 @@
             <TextBlock Grid.Column="0" VerticalAlignment="Center" Margin="14,0,0,0"
                        FontFamily="{StaticResource DisplayFont}" FontSize="15"
                        Foreground="{StaticResource Pink}" Text="FORZAVISTA"/>
-
-            <TextBlock x:Name="VersionText" Grid.Column="1" HorizontalAlignment="Right"
-                       VerticalAlignment="Center" Margin="16,0,12,0" FontSize="11.5"
-                       Foreground="{StaticResource Dim}" IsHitTestVisible="False"
-                       AutomationProperties.Name="Running tool version"/>
 
             <!-- Caption buttons (right) -->
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Right">
@@ -80,14 +76,36 @@
           <TextBlock Grid.Column="1" Text="External Free Roam controls for car panels, windows, and detail"
                      Foreground="{StaticResource Dim}" FontSize="12.5" TextWrapping="Wrap"
                      VerticalAlignment="Center" Margin="18,0,16,0"/>
-          <TextBlock Grid.Column="2" x:Name="GameStatusText" Text="checking game…"
+          <StackPanel Grid.Column="2" VerticalAlignment="Center">
+            <StackPanel x:Name="VersionSupportHeader" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,4">
+              <TextBlock x:Name="VersionText" VerticalAlignment="Center" Margin="0,0,7,0" FontSize="10.5"
+                         Foreground="{StaticResource Dim}" IsHitTestVisible="False" AutomationProperties.Name="Running tool version"/>
+              <Button x:Name="CheckUpdatesButton" Content="Check for updates" Style="{StaticResource PinkButton}"
+                      Height="26" MinWidth="108" Padding="8,3" FontSize="10.5" Margin="0,0,5,0" VerticalAlignment="Center" Click="CheckUpdates_Click"
+                      ToolTip="Check GitHub for a newer Forzavista release" AutomationProperties.Name="Check for updates"/>
+              <Button x:Name="InstallModToolButton" Style="{StaticResource CommunityIconButton}" Click="InstallModTool_Click"
+                      ToolTip="Install Forza Mod Tool" AutomationProperties.Name="Install Forza Mod Tool">
+                <Image Source="pack://application:,,,/Forzavista;component/assets/Logo/ForzaModTool.png" Width="24" Height="24" Stretch="Uniform" IsHitTestVisible="False" RenderOptions.BitmapScalingMode="HighQuality"/>
+              </Button>
+              <Button x:Name="DiscordButton" Style="{StaticResource CommunityIconButton}" Click="Discord_Click"
+                      ToolTip="Join the Forza Mods Discord" AutomationProperties.Name="Join the Forza Mods Discord">
+                <Viewbox Width="18" Height="18" IsHitTestVisible="False">
+                  <Canvas Width="24" Height="24">
+                    <Path Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                          Data="F0 M19.3,5.4 C17.9,4.7 16.7,4.4 15.5,4.2 L15,5.1 C13,4.8 11,4.8 9,5.1 L8.5,4.2 C7.3,4.4 6.1,4.7 4.7,5.4 C2.4,8.8 1.7,12.1 2.1,15.5 C3.6,16.6 5.1,17.4 6.8,17.9 L7.7,16.4 L6.3,15.7 C9.9,17.4 14.1,17.4 17.7,15.7 L16.3,16.4 L17.2,17.9 C18.9,17.4 20.4,16.6 21.9,15.5 C22.3,12.1 21.6,8.8 19.3,5.4 Z M8.5,10.2 C7.5,10.2 6.9,11 6.9,12 C6.9,13 7.5,13.8 8.5,13.8 C9.5,13.8 10.1,13 10.1,12 C10.1,11 9.5,10.2 8.5,10.2 Z M15.5,10.2 C14.5,10.2 13.9,11 13.9,12 C13.9,13 14.5,13.8 15.5,13.8 C16.5,13.8 17.1,13 17.1,12 C17.1,11 16.5,10.2 15.5,10.2 Z"/>
+                  </Canvas>
+                </Viewbox>
+              </Button>
+            </StackPanel>
+            <TextBlock x:Name="GameStatusText" Text="checking game…"
                      Foreground="{StaticResource Dim}" FontSize="12.5"
                      HorizontalAlignment="Right" VerticalAlignment="Center"/>
+          </StackPanel>
         </Grid>
       </Border>
 
       <!-- ===================== BODY ===================== -->
-      <Grid Grid.Row="2" Margin="18">
+      <Grid Grid.Row="3" Margin="18">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*"/>
           <ColumnDefinition Width="18"/>
@@ -153,10 +171,19 @@
                   </StackPanel>
                 </Border>
                 <StackPanel Margin="14,12,14,14">
-                  <Button x:Name="IgnitionButton" Content="IGNITION: —" Style="{StaticResource GhostButton}" Height="38" Margin="0,0,0,10" IsEnabled="False"
-                          ToolTip="OFF stops engine sound and cuts drive power; ON restores the original power. The car can still coast. RESET STATE and closing the tool restore original ignition and power. Steam only; Xbox mapping is pending."/>
+                  <Button x:Name="EngineButton" Content="ENGINE: —" Style="{StaticResource GhostButton}" Height="38" Margin="0,0,0,10" IsEnabled="False"
+                          ToolTip="Starts ON once when the tool connects to a supported car. OFF stops engine sound and cuts drive power; ON restores power. The car can still coast or move briefly from a stop. RESET STATE and closing restore the captured engine and power state. Current Steam and Xbox app builds are mapped."/>
+                  <Button x:Name="DriverButton" Content="HIDE DRIVER" Style="{StaticResource GhostButton}" Height="38" Margin="0,0,0,10" IsEnabled="False"/>
+                  <Button x:Name="WiperButton" Content="WIPERS: AUTO" Style="{StaticResource GhostButton}" Height="38" IsEnabled="False" ToolTipService.ShowOnDisabled="True"/>
+                  <Grid Margin="0,8,0,0">
+                    <TextBlock Text="WIPER SPEED" FontSize="11" Foreground="{StaticResource Ink}"/>
+                    <TextBlock x:Name="WiperSpeedText" Text="3 / 5 · Normal" FontSize="11" Foreground="{StaticResource Dim}" HorizontalAlignment="Right"/>
+                  </Grid>
+                  <Slider x:Name="WiperSpeedSlider" Minimum="1" Maximum="5" Value="3" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1"
+                          Margin="0,4,0,12" ValueChanged="WiperSpeed_ValueChanged" IsEnabled="False" AutomationProperties.Name="Wiper speed, one through five"
+                          ToolTip="1 very slow, 2 slow, 3 normal, 4 fast, 5 very fast. Changes apply at the next sweep. AUTO uses the game's weather control."/>
                   <Button x:Name="MaxDetailButton" Content="MAX DETAIL: OFF" Style="{StaticResource GhostButton}" Height="42" IsEnabled="False"/>
-                    <TextBlock Style="{StaticResource Hint}" Text="Full car detail. OFF restores the original view. After a game view change, RESET clears the earlier request. Native scene changes are preserved."/>
+                    <TextBlock Style="{StaticResource Hint}" Text="Turn ON or OFF in either view. While ON, Free Roam ↔ Photo Mode changes clean up and resume automatically. OFF keeps normal detail; RESET STATE cancels the override."/>
                 </StackPanel>
               </StackPanel>
             </Border>
@@ -270,6 +297,12 @@
           </StackPanel>
         </ScrollViewer>
       </Grid>
+      <Border x:Name="UpdateNoticeBorder" Grid.Row="2" Padding="18,7" Background="{StaticResource Card2}" BorderBrush="{StaticResource Hairline}" BorderThickness="0,0,0,1" Visibility="Collapsed">
+        <DockPanel>
+          <Button x:Name="UpdateActionButton" DockPanel.Dock="Right" Content="DOWNLOAD UPDATE" Style="{StaticResource PinkFilled}" Height="28" Padding="12,0" Margin="12,0,0,0" FontSize="11" Visibility="Collapsed" Click="UpdateAction_Click"/>
+          <TextBlock x:Name="UpdateStatusText" Foreground="{StaticResource Dim}" FontSize="11.5" TextWrapping="Wrap" VerticalAlignment="Center" Visibility="Collapsed"/>
+        </DockPanel>
+      </Border>
     </Grid>
   </Border>
 </Window>
