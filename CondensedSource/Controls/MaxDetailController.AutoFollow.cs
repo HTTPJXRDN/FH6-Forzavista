@@ -86,6 +86,7 @@ internal sealed partial class MaxDetailController
     {
         lock (_gate)
         {
+            if (_carDetail is not null) return ContinueCarDetail(shouldYield);
             if (_autoFollow is not { } follow || shouldYield?.Invoke() == true) return null;
             try
             {

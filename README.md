@@ -1,18 +1,18 @@
 # Forzavista Anywhere
 
-**Version 1.3.1.3** · Windows x64 · Forza Horizon 6
+**Version 1.3.1.4** · Windows x64 · Forza Horizon 6
 
 An external vehicle-control menu for Free Roam, with doors, panels, windows,
 DRL colors and effects, engine control, Hide Driver, and five-speed Wipers.
 
-This release updates game compatibility and includes the additional roof,
-storage, vent, aero, window and DRL mappings developed since v1.3.1.2.
-It also adds GitHub updates from inside the app, a Forza Mod Tool installer,
-and the Forza Mods Discord link.
+This release adds support for the November 5 game update and a new
+MAX DETAIL toggle that increases car detail while retaining the current view.
+Enabled detail carries between chase view and Photo Mode automatically, with
+normal cockpit rendering to keep the driver's head clear of the camera.
 
 ## Download and start
 
-1. Download **Forzavista_v1.3.1.3.exe** from this repository's Releases page.
+1. Download **Forzavista_v1.3.1.4.exe** from this repository's Releases page.
 2. Load a car in Free Roam, then start the executable and wait for the ready status.
 3. Use the available controls. The version appears at the top right of the title bar.
 
@@ -92,6 +92,8 @@ research and is not included in this release.
 
 | Game build | Vehicle controls | DRL effects | Hide Driver / Wipers |
 | --- | --- | --- | --- |
+| Steam 6.483.970.0 | Mapped | Mapped | Mapped |
+| Microsoft Store / Xbox app 3.483.970.0 | Mapped | Mapped | Mapped |
 | Steam 6.479.874.0 | Mapped | Mapped | Mapped |
 | Microsoft Store / Xbox app 3.479.874.0 | Mapped | Mapped | Mapped |
 | Steam 6.461.691.0 | Retained | Retained | Mapped |
@@ -115,10 +117,13 @@ stay unavailable.
 - Maximum brightness can wash colors toward white. Daytime visibility varies by car.
 - If a part animation behaves unexpectedly, use **RESET STATE**. At night, the
   game's automatic lights may reopen pop-up headlights.
-- MAX DETAIL automatically cleans up and resumes an enabled request when
-  switching between Free Roam and Photo Mode. You can turn it ON/OFF in either
-  view; OFF and RESET cancel the request. Loading or an unrecognized scene may
-  require waiting until the game settles.
+- On the current supported builds, MAX DETAIL increases car detail using the
+  native car settings. World detail follows the game's current settings.
+  An enabled request carries between Free Roam and Photo Mode automatically.
+  Both overrides pause in cockpit and unrecognized camera views, then resume
+  in the qualified chase camera or Photo Mode. The button stays ON while paused.
+  Manual OFF, RESET STATE and closing restore the captured settings.
+  Earlier supported game builds use their mapped detail route.
 - The One:1 roof remains disabled because its full mesh set does not remove.
 - ENGINE OFF can still permit movement from a dead stop. This is not a complete
   vehicle immobilizer.
@@ -176,8 +181,8 @@ investigation; these guards have not been established as its complete fix.
 Install the .NET 10 SDK with Windows desktop support, then run:
 
 ```powershell
-dotnet build .\ForzavistaFreeRoam.csproj -c Release
-dotnet publish .\ForzavistaFreeRoam.csproj -c Release -p:PublishProfile=FolderProfile
+dotnet build .\CondensedSource\ForzavistaFreeRoam.csproj -c Release
+dotnet publish .\CondensedSource\ForzavistaFreeRoam.csproj -c Release -p:PublishProfile=FolderProfile
 ```
 
 The publish profile creates a self-contained Windows x64 executable.

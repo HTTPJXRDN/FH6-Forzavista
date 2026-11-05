@@ -51,7 +51,15 @@ internal static partial class NativeCarControl
         var (handle, module, profile, processId, startTicks) = OpenGameModule(action: writable);
         try
         {
-            var controller = ResolveRenderController(handle, module, profile);
+            ulong controller;
+            try { controller = ResolveRenderController(handle, module, profile); }
+            catch (Exception error) when (CarDetailOverrideMemory.Supports(profile) &&
+                error is InvalidOperationException or System.ComponentModel.Win32Exception)
+            {
+                // The native override has a separate owner and can still be
+                // restored while the render controller is between scenes.
+                controller = 0;
+            }
             return new MaxDetailRenderSession(handle, profile,
                 new(processId, startTicks, module, controller), writable);
         }
@@ -63,10 +71,14 @@ internal static partial class NativeCarControl
     {
         public RenderModeIdentity Identity => identity;
         public MaxDetailModeMap Modes => profile.MaxDetailModes ?? MaxDetailModeMap.Legacy;
+        public CarDetailOverrideMemory? CarDetailOverride => CarDetailBuildMapping.ForProfile(profile) is { } mapping
+            ? new(identity, (address, count) => Read(handle, address, count),
+                writable ? (address, bytes) => Write(handle, address, bytes) : null, mapping)
+            : null;
 
         public RenderModeState ReadState()
         {
-            if (ResolveRenderController(handle, identity.Module, profile) != identity.Controller)
+            if (identity.Controller == 0 || ResolveRenderController(handle, identity.Module, profile) != identity.Controller)
                 throw new InvalidOperationException("Render controller changed during the operation.");
             var bytes = Read(handle, identity.Controller + 0x2B0, 16);
             if (bytes[8] > 1) throw new InvalidOperationException("Render transition flag is invalid.");

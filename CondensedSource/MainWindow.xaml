@@ -183,7 +183,7 @@
                           Margin="0,4,0,12" ValueChanged="WiperSpeed_ValueChanged" IsEnabled="False" AutomationProperties.Name="Wiper speed, one through five"
                           ToolTip="1 very slow, 2 slow, 3 normal, 4 fast, 5 very fast. Changes apply at the next sweep. AUTO uses the game's weather control."/>
                   <Button x:Name="MaxDetailButton" Content="MAX DETAIL: OFF" Style="{StaticResource GhostButton}" Height="42" IsEnabled="False"/>
-                    <TextBlock Style="{StaticResource Hint}" Text="Turn ON or OFF in either view. While ON, Free Roam ↔ Photo Mode changes clean up and resume automatically. OFF keeps normal detail; RESET STATE cancels the override."/>
+                    <TextBlock x:Name="MaxDetailHint" Style="{StaticResource Hint}" Text="Turn ON or OFF in either view. While ON, Free Roam ↔ Photo Mode changes clean up and resume automatically. OFF keeps normal detail; RESET STATE cancels the override."/>
                 </StackPanel>
               </StackPanel>
             </Border>

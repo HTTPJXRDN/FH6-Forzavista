@@ -3,7 +3,8 @@ using System.Diagnostics;
 namespace ForzavistaFreeRoam;
 
 internal sealed record NativeMaxDetailStatus(bool On, bool Available, string Message,
-    bool Requested = false, bool BuiltIn = false, bool Resuming = false, bool CanToggleBuiltIn = false);
+    bool Requested = false, bool BuiltIn = false, bool Resuming = false, bool CanToggleBuiltIn = false,
+    bool CameraAware = false);
 internal sealed record MaxDetailResult(bool Success, bool On, string Message);
 internal readonly record struct RenderModeIdentity(int ProcessId, long StartTicks, ulong Module, ulong Controller);
 internal readonly record struct RenderModeState(int Current, int Previous, int Option, byte Pending);
@@ -44,6 +45,7 @@ internal interface IMaxDetailRenderSession : IDisposable
 {
     RenderModeIdentity Identity { get; }
     MaxDetailModeMap Modes => MaxDetailModeMap.Legacy;
+    CarDetailOverrideMemory? CarDetailOverride => null;
     RenderModeState ReadState();
     MaxDetailSceneState? ReadScene() => null;
     void RepairPhotoReturn(MaxDetailSceneState expected, int mode) => throw new NotSupportedException();
@@ -83,12 +85,15 @@ internal sealed partial class MaxDetailController(Func<bool, IMaxDetailRenderSes
             using var session = openSession(false);
             if (session is null)
             {
+                _carDetail = null;
                 ClearAutoFollow();
                 _owned = null;
                 _requestedIdentity = null;
                 _returnOrigin = null;
                 return new(false, false, "MAX DETAIL requires a supported game with a loaded render view.");
             }
+            if (session.CarDetailOverride is not null) return CarDetailStatus(session);
+            if (_carDetail is { } oldDetail && !oldDetail.SameProcess(session.Identity)) _carDetail = null;
             var state = session.ReadState();
             var scene = session.ReadScene();
             Observe(session, state, scene);
@@ -119,6 +124,11 @@ internal sealed partial class MaxDetailController(Func<bool, IMaxDetailRenderSes
         {
             if (!on)
             {
+                if (_carDetail is not null)
+                {
+                    using var detail = openSession(true);
+                    return RestoreCarDetail(detail);
+                }
                 ClearAutoFollow();
                 if (_owned is null && _returnOrigin is null)
                 {
@@ -138,6 +148,7 @@ internal sealed partial class MaxDetailController(Func<bool, IMaxDetailRenderSes
             ClearAutoFollow();
             using var session = openSession(true);
             if (session is null) return new(false, false, "Game not running; MAX DETAIL was not changed.");
+            if (session.CarDetailOverride is { } memory) return EnableCarDetail(session, memory);
             var state = session.ReadState();
             var scene = session.ReadScene();
             Observe(session, state, scene);
@@ -166,13 +177,26 @@ internal sealed partial class MaxDetailController(Func<bool, IMaxDetailRenderSes
     internal NativeMaxDetailStatus GetUnavailableStatus(string message)
     {
         lock (_gate)
+        {
+            if (_carDetail is { } detail)
+                return new(detail.Applied, true, message, Requested: true, Resuming: !detail.Applied, CameraAware: true);
             return new(_owned is not null, _requestedIdentity is not null, message,
                 _requestedIdentity is not null);
+        }
     }
 
     internal MaxDetailResult Restore()
     {
-        lock (_gate) { ClearAutoFollow(); return RestoreCore(); }
+        lock (_gate)
+        {
+            if (_carDetail is not null)
+            {
+                using var session = openSession(true);
+                return RestoreCarDetail(session);
+            }
+            ClearAutoFollow();
+            return RestoreCore();
+        }
     }
 
     private MaxDetailResult RestoreCore()
