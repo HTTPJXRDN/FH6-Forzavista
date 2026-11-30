@@ -1,15 +1,30 @@
 # Changelog
 
+## 1.3.1.6 — 2026-11-30
+
+* Add compatibility with Steam 6.498.592.0 and Microsoft Store/Xbox app 3.498.592.0.
+* Update the car-only MAX DETAIL route for the new game build
+
+## 1.3.1.5 — 2026-11-06
+
+* Fix Restart \& install closing the app without installing or reopening.
+* Correct the update helper startup exception and verify the restarted process.
+* Record update-helper progress and show cleanup failures in the update notice.
+* Allow MAX DETAIL across native Free Roam exterior cameras using the game's
+cockpit predicate, replacing the restriction to two chase-camera types.
+* Keep cockpit suspension, automatic exterior/Photo Mode continuation and
+restoration through OFF, RESET STATE and tool exit.
+
 ## 1.3.1.4 — 2026-11-05
 
 * Add compatibility with Steam 6.483.970.0 and Microsoft Store/Xbox app 3.483.970.0.
 * Add the new MAX DETAIL route for full car detail while retaining normal world detail.
 * Keep enabled detail active through Free Roam and Photo Mode transitions automatically.
 * Pause both detail overrides in cockpit and unrecognized camera views, then resume
-  in the qualified chase camera or Photo Mode to keep cockpit views clear.
+in the qualified chase camera or Photo Mode to keep cockpit views clear.
 * Restore captured detail settings through OFF, RESET STATE and tool exit.
 * Include the existing vehicle mappings, Hide Driver, five-speed Wipers, lighting,
-  presets, in-app updates and project buttons.
+presets, in-app updates and project buttons.
 
 Known limitation. ENGINE OFF can still permit movement from a dead stop.
 

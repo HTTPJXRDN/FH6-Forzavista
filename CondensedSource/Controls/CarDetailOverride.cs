@@ -70,9 +70,10 @@ internal sealed class CarDetailOverrideMemory(RenderModeIdentity identity,
         Store(binding.MaskAddress, [(byte)((value & ~DetailBits) | desired)]);
     }
 
-    // Only the chase binding was qualified. A cockpit, a camera transition,
-    // or an unrecognized camera all use the game's own detail settings.
-    internal bool IsChaseCamera()
+    // The native wrapper delegates IsInCockpit to virtual slot 0x258.
+    // Qualify its constant-false getter for every exterior camera subtype.
+    // Camera transitions and unverified getters suspend the override.
+    internal bool IsExteriorCamera()
     {
         try
         {
@@ -90,10 +91,11 @@ internal sealed class CarDetailOverrideMemory(RenderModeIdentity identity,
                 !Code(mapping.CameraGetterRva, "488B89C8050000488B0148FFA058020000")) return false;
             var child = Pointer(Q(camera + 0x5C8));
             var childVtable = Q(child);
-            var chase = childVtable == Module + mapping.ChaseVtableRva ||
-                mapping.AlternateChaseVtableRva is { } alternate && childVtable == Module + alternate;
-            return chase && Q(childVtable + 0x258) == Module + mapping.ChaseGetterRva &&
-                Code(mapping.ChaseGetterRva, "32C0C3") && Q(camera + 0x5C8) == child && Q(holder + 0x150) == camera &&
+            if (childVtable < Module || childVtable - Module > mapping.SizeOfImage - 0x260UL ||
+                (childVtable & 7) != 0) return false;
+            return Q(childVtable + 0x258) == Module + mapping.ExteriorCameraGetterRva &&
+                Code(mapping.ExteriorCameraGetterRva, "32C0C3") &&
+                Q(child) == childVtable && Q(camera + 0x5C8) == child && Q(holder + 0x150) == camera &&
                 Q(controller + 0xE0) == begin && Q(begin) == holder;
         }
         catch (Exception error) when (error is InvalidOperationException or Win32Exception) { return false; }

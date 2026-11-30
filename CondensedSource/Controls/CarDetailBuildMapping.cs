@@ -18,9 +18,7 @@ internal sealed record CarDetailBuildMapping
     internal required ulong HolderGetterRva { get; init; }
     internal required ulong CameraVtableRva { get; init; }
     internal required ulong CameraGetterRva { get; init; }
-    internal required ulong ChaseVtableRva { get; init; }
-    internal ulong? AlternateChaseVtableRva { get; init; }
-    internal required ulong ChaseGetterRva { get; init; }
+    internal required ulong ExteriorCameraGetterRva { get; init; }
 
     internal static CarDetailBuildMapping Steam479 { get; } = new()
     {
@@ -38,7 +36,7 @@ internal sealed record CarDetailBuildMapping
         ],
         ControllerVtableRva = 0x64CEE40, HolderVtableRva = 0x64E9F50, HolderGetterRva = 0x56BCB0,
         CameraVtableRva = 0x64FD220, CameraGetterRva = 0x2A4C0E0,
-        ChaseVtableRva = 0x68B9A10, ChaseGetterRva = 0x431790
+        ExteriorCameraGetterRva = 0x431790
     };
 
     internal static CarDetailBuildMapping Steam483 { get; } = new()
@@ -49,8 +47,6 @@ internal sealed record CarDetailBuildMapping
         ControllerVtableRva = 0x6805868,
         HolderVtableRva = 0x681D870,
         CameraVtableRva = 0x682FAC8,
-        ChaseVtableRva = 0x6465C88,
-        AlternateChaseVtableRva = 0x6465918,
         LodVtableRva = 0x6918100,
         DrawVtableRva = 0x6A80598,
         ManagerGlobalRva = 0xAA6D6F0,
@@ -58,7 +54,7 @@ internal sealed record CarDetailBuildMapping
         DrawDescriptorOffsetRva = 0x8F43610,
         HolderGetterRva = 0xF57930,
         CameraGetterRva = 0x29322B0,
-        ChaseGetterRva = 0x4365B0,
+        ExteriorCameraGetterRva = 0x4365B0,
         NativeReaders = [
             (0x295DF9C, "48891D4DF71008488D4D6FE834410A0033D2488B0D3BF71008E856D9BB00488B0D2FF71008E8AABFBB00"),
             (0x16E0D8F, "498D8E88000000F74130000100007416488BD6E899BBFFFF90"),
@@ -75,7 +71,6 @@ internal sealed record CarDetailBuildMapping
         ControllerVtableRva = 0x67F2698,
         HolderVtableRva = 0x680A6B0,
         CameraVtableRva = 0x681C948,
-        ChaseVtableRva = 0x6451958,
         LodVtableRva = 0x6905138,
         DrawVtableRva = 0x6A6D968,
         ManagerGlobalRva = 0xAA63F20,
@@ -83,8 +78,7 @@ internal sealed record CarDetailBuildMapping
         DrawDescriptorOffsetRva = 0x8F3C610,
         HolderGetterRva = 0xEDCE20,
         CameraGetterRva = 0x28C5AE0,
-        ChaseGetterRva = 0x3BA760,
-        AlternateChaseVtableRva = 0x64515E8,
+        ExteriorCameraGetterRva = 0x3BA760,
         NativeReaders = [
             (0x28F195C, "48891DBD251708488D4D6FE864410A0033D2488B0DAB251708E87625BC00488B0D9F251708E8CA0BBC00"),
             (0x166613F, "498D8E88000000F74130000100007416488BD6E899BBFFFF90"),
@@ -94,8 +88,55 @@ internal sealed record CarDetailBuildMapping
         ]
     };
 
+    internal static CarDetailBuildMapping Steam498 { get; } = new()
+    {
+        BuildName = "Steam 6.498.592.0", PeTimestamp = 0x6B05E3C7, SizeOfImage = 0xB418000,
+        Sha256 = "4D20B8B9FD162C59DFFCB55E0525C2EE09E4483DD67240AB65B873BD5B7ED3FA",
+        ScenarioVtableRva = 0x65CB930,
+        ControllerVtableRva = 0x64E5280,
+        HolderVtableRva = 0x6500358,
+        CameraVtableRva = 0x6513620,
+        LodVtableRva = 0x65C7868,
+        DrawVtableRva = 0x65C7C68,
+        ManagerGlobalRva = 0xA87F800,
+        LodDescriptorOffsetRva = 0x8F5C5E0,
+        DrawDescriptorOffsetRva = 0x8F5C5F0,
+        HolderGetterRva = 0x56CC10,
+        CameraGetterRva = 0x2A578C0,
+        ExteriorCameraGetterRva = 0x432760,
+        NativeReaders = [
+            (0x2A801EC, "48891D0DF6DF07488D4D6FE8145B860033D2488B0DFBF5DF07E8163059FE488B0DEFF5DF07E86A1659FE"),
+            (0x49AD6DF, "498D8E88000000F74130000100007416488BD6E879CBFFFF90"),
+            (0x49AA284, "488B0555235B04488BDA488D542420488D2C08488D34084C8D4538488D4E08E8F836A7FB488B7C2430807F190075344C8D4720488D5538488D4E08E8EC3FA7FB84C0751F488B4740488B6C2458488B742460488903"),
+            (0x8E48DC, "F786B8000000000400007428488B05017D6708488D90C00000004803D6488D88900000004803CEE8F81602000FB618"),
+        ]
+    };
+
+    internal static CarDetailBuildMapping Xbox498 { get; } = new()
+    {
+        BuildName = "Microsoft Store 3.498.592.0", PeTimestamp = 0x6B05E3B4, SizeOfImage = 0xB405000,
+        ScenarioVtableRva = 0x65B8AD0,
+        ControllerVtableRva = 0x64D21D0,
+        HolderVtableRva = 0x64ED298,
+        CameraVtableRva = 0x6500560,
+        LodVtableRva = 0x65B4A08,
+        DrawVtableRva = 0x65B4E08,
+        ManagerGlobalRva = 0xA878B60,
+        LodDescriptorOffsetRva = 0x8F565D0,
+        DrawDescriptorOffsetRva = 0x8F565E0,
+        HolderGetterRva = 0x4F19B0,
+        CameraGetterRva = 0x29D88C0,
+        ExteriorCameraGetterRva = 0x3B6320,
+        NativeReaders = [
+            (0x2A015AC, "48891DAD75E707488D4D6FE8D450870033D2488B0D9B75E707E8D69259FE488B0D8F75E707E82A7959FE"),
+            (0x494243F, "498D8E88000000F74130000100007416488BD6E879CBFFFF90"),
+            (0x493EFE4, "488B05E5756104488BDA488D542420488D2C08488D34084C8D4538488D4E08E8A8E1B4FB488B7C2430807F190075344C8D4720488D5538488D4E08E82CBBB5FB84C0751F488B4740488B6C2458488B742460488903"),
+            (0x86AFCC, "F786B8000000000400007428488B0501B66E08488D90C00000004803D6488D88900000004803CEE8F81602000FB618"),
+        ]
+    };
+
     internal static CarDetailBuildMapping? ForProfile(GameBuildProfile profile) =>
-        new[] { Steam479, Steam483, Xbox483 }.FirstOrDefault(map => map.BuildName == profile.Name &&
+        new[] { Steam479, Steam483, Xbox483, Steam498, Xbox498 }.FirstOrDefault(map => map.BuildName == profile.Name &&
             map.PeTimestamp == profile.PeTimestamp && map.SizeOfImage == profile.SizeOfImage &&
             (map.Sha256 is null || map.Sha256 == profile.Sha256));
 }

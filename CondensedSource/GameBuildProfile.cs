@@ -49,6 +49,51 @@ internal static class GameBuildProfiles
     [
         new()
         {
+            Name = "Microsoft Store 3.498.592.0",
+            PeTimestamp = 0x6B05E3B4, SizeOfImage = 0xB405000,
+            MaxDetailModes = new(6, 9, 13, 8),
+            MaxDetailScenes = new(0xA926018, 0x6C5CE28, 0x70F2718, 0x70F2C90, 0x70B2178, 0x702B6A8),
+            RootRegistryRva = 0xA8CDD38,
+            SlotIndexRva = 0xAB41E98,
+            SubscriptionVtableRva = 0x6D1A738,
+            CallbackVtableRva = 0x6C5A118,
+            CallbackInterfaceVtableRva = 0x6C5A158,
+            LambdaVtableRva = 0x6FD41B8,
+            HandlerRva = 0x4A58B50,
+            OwnerVtableRva = 0x6FD3338,
+            BooleanTriggerSetterRva = 0x2A28CE0,
+            RenderSystemGlobalRva = 0xA8F6B38,
+            CarRenderModelWrapperVtableRva = 0x65E7C88,
+            CarModelInstanceVtableRva = 0x6495F68,
+            CarModelResourceVtableRva = 0x6495DD8,
+            LightEvaluatorRva = 0x2A3AD10,
+            LightVehicleVtableRva = 0x64C5280
+        },
+        new()
+        {
+            Name = "Steam 6.498.592.0",
+            Sha256 = "4D20B8B9FD162C59DFFCB55E0525C2EE09E4483DD67240AB65B873BD5B7ED3FA",
+            PeTimestamp = 0x6B05E3C7, SizeOfImage = 0xB418000,
+            MaxDetailModes = new(6, 9, 13, 8),
+            MaxDetailScenes = new(0xA92DBD8, 0x6C70428, 0x71044C8, 0x7104A40, 0x70C3F38, 0x703D4B8),
+            RootRegistryRva = 0xA8D4C58,
+            SlotIndexRva = 0xAB4A848,
+            SubscriptionVtableRva = 0x6D2C6F8,
+            CallbackVtableRva = 0x6C6D718,
+            CallbackInterfaceVtableRva = 0x6C6D758,
+            LambdaVtableRva = 0x6FE5F68,
+            HandlerRva = 0x4AC3DD0,
+            OwnerVtableRva = 0x6FE50E8,
+            BooleanTriggerSetterRva = 0x2AA77F0,
+            RenderSystemGlobalRva = 0xA8FE378,
+            CarRenderModelWrapperVtableRva = 0x65FAB08,
+            CarModelInstanceVtableRva = 0x64A8FF8,
+            CarModelResourceVtableRva = 0x64A8E68,
+            LightEvaluatorRva = 0x2AB9820,
+            LightVehicleVtableRva = 0x64D8320
+        },
+        new()
+        {
             Name = "Microsoft Store 3.483.970.0",
             PeTimestamp = 0x6AEA60EB, SizeOfImage = 0xB3E7000,
             MaxDetailModes = new(6, 9, 13, 8),

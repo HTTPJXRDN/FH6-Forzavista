@@ -8,7 +8,6 @@ public partial class App : Application
     {
         if (e.Args is ["--apply-forzavista-update", var plan])
         {
-            StartupUri = null;
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
             Shutdown(ReleaseInstaller.RunHelper(plan));
             return;
@@ -19,6 +18,8 @@ public partial class App : Application
         DispatcherUnhandledException += (_, args) =>
             SessionLog.Write("ui_unhandled_exception", args.Exception.ToString());
         base.OnStartup(e);
+        MainWindow = new MainWindow();
+        MainWindow.Show();
     }
 
     protected override void OnExit(ExitEventArgs e)

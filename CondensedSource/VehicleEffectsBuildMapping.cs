@@ -15,7 +15,11 @@ internal sealed record VehicleEffectsBuildMapping(string Name, uint PeTimestamp,
         "Steam 6.483.970.0", 0x6AEA6132, 0xB3FD000, 0x32DB690, 0x1753420, 0x29C0400);
     internal static VehicleEffectsBuildMapping Xbox483 { get; } = new(
         "Microsoft Store 3.483.970.0", 0x6AEA60EB, 0xB3E7000, 0x3273E60, 0x16D8830, 0x2953DC0);
+    internal static VehicleEffectsBuildMapping Steam498 { get; } = new(
+        "Steam 6.498.592.0", 0x6B05E3C7, 0xB418000, 0x4611F30, 0x458EC00, 0x2AE3FA0);
+    internal static VehicleEffectsBuildMapping Xbox498 { get; } = new(
+        "Microsoft Store 3.498.592.0", 0x6B05E3B4, 0xB405000, 0x45A6E00, 0x4523AD0, 0x2A65490);
     internal static VehicleEffectsBuildMapping? ForProfile(GameBuildProfile profile) =>
-        new[] { Steam461, Steam479, Xbox479, Steam483, Xbox483 }.FirstOrDefault(map => map.Name == profile.Name &&
+        new[] { Steam461, Steam479, Xbox479, Steam483, Xbox483, Steam498, Xbox498 }.FirstOrDefault(map => map.Name == profile.Name &&
             map.PeTimestamp == profile.PeTimestamp && map.SizeOfImage == profile.SizeOfImage);
 }

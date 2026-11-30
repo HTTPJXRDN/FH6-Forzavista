@@ -1156,8 +1156,11 @@ public partial class MainWindow : Window
                     "Control cleanup not verified", MessageBoxButton.YesNo, MessageBoxImage.Warning,
                     MessageBoxResult.No) != MessageBoxResult.Yes))
             {
+                var updatePaused = _installUpdateOnClose;
                 _installUpdateOnClose = false;
                 _closing = false;
+                if (updatePaused)
+                    UpdateNotice("Update paused. " + result.Message + " Use RESET STATE once the scene settles, then try Restart & install again.", true);
                 _statusTimer.Start();
                 _maxDetailContinuationTimer.Start();
                 _controllerTimer.Start();

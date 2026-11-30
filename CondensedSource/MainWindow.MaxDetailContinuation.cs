@@ -46,7 +46,7 @@ public partial class MainWindow
         _maxDetailAvailable = status.Available;
         _maxDetailCameraAware = status.CameraAware;
         MaxDetailHint.Text = status.CameraAware
-            ? "Full car detail in chase and Photo Mode. Pauses in cockpit and other camera views, then resumes automatically. OFF, RESET STATE and closing restore the captured settings."
+            ? "Full car detail in exterior cameras and Photo Mode. Pauses in cockpit, then resumes automatically. OFF, RESET STATE and closing restore the captured settings."
             : "Turn ON or OFF in either view. While ON, Free Roam ↔ Photo Mode changes clean up and resume automatically. OFF keeps normal detail; RESET STATE cancels the override.";
         _maxDetailContinuationTimer.Interval = TimeSpan.FromMilliseconds(status.CameraAware && status.Requested ? 120 : 250);
         MaxDetailButton.Style = (Style)FindResource(_maxDetailOn || _maxDetailBuiltIn || _maxDetailResuming ? "PinkFilled" : "GhostButton");

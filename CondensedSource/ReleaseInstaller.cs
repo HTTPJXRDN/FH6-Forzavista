@@ -88,6 +88,7 @@ internal static class ReleaseInstaller
         try
         {
             var plan = ValidatePlan(planPath);
+            HelperProgress(planPath, "Helper started for " + plan.Version);
             if (!Version.TryParse(plan.Version, out var expected) || ReleaseCatalog.Installed != ReleaseCatalog.Normalize(expected)) throw new InvalidDataException("Update helper version differs.");
             try
             {
@@ -96,8 +97,15 @@ internal static class ReleaseInstaller
                 if (!process.WaitForExit(60_000)) throw new IOException("Forzavista did not finish closing; no update installed.");
             }
             catch (ArgumentException) { }
+            HelperProgress(planPath, "Previous application exited");
             ApplyPrepared(planPath);
-            Process.Start(new ProcessStartInfo(plan.Target) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(plan.Target)! });
+            HelperProgress(planPath, "Executable replacement verified");
+            using var restarted = Process.Start(new ProcessStartInfo(plan.Target)
+                { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(plan.Target)! })
+                ?? throw new IOException("The updated Forzavista could not be restarted.");
+            File.WriteAllText(Path.Combine(Path.GetDirectoryName(planPath)!, "restart.json"),
+                JsonSerializer.Serialize(new { ProcessId = restarted.Id, Executable = plan.Target, Version = plan.Version }));
+            HelperProgress(planPath, "Restarted application " + restarted.Id);
             return 0;
         }
         catch (Exception error)
@@ -107,6 +115,11 @@ internal static class ReleaseInstaller
                 "Forzavista update", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
             return 1;
         }
+    }
+    private static void HelperProgress(string planPath, string message)
+    {
+        File.AppendAllText(Path.Combine(Path.GetDirectoryName(planPath)!, "helper.log"),
+            DateTime.UtcNow.ToString("O") + " " + message + Environment.NewLine);
     }
     internal static UpdatePlan ValidatePlan(string path)
     {

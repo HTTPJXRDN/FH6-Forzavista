@@ -1,23 +1,10 @@
 # Forzavista Anywhere
 
-**Version 1.3.1.4** · Windows x64 · Forza Horizon 6
-
-An external vehicle-control menu for Free Roam, with doors, panels, windows,
-DRL colors and effects, engine control, Hide Driver, and five-speed Wipers.
-
-This release adds support for the November 5 game update and a new
-MAX DETAIL toggle that increases car detail while retaining the current view.
-Enabled detail carries between chase view and Photo Mode automatically, with
-normal cockpit rendering to keep the driver's head clear of the camera.
-
 ## Download and start
 
-1. Download **Forzavista_v1.3.1.4.exe** from this repository's Releases page.
+1. Download **Forzavista_v1.3.1.6.exe** from this repository's Releases page.
 2. Load a car in Free Roam, then start the executable and wait for the ready status.
 3. Use the available controls. The version appears at the top right of the title bar.
-
-The release is one self-contained executable. You do not need Visual Studio,
-the .NET SDK, or a separate `bin` folder.
 
 ## Vehicle controls
 
@@ -51,6 +38,7 @@ The top-right header shows the running version, **Check for updates**, the
   tracked game controls before replacing its EXE and reopening. Downloads are
   checked against their published size, SHA256 and executable version; the
   previous EXE is backed up under `%TEMP%\Forzavista\Updates`.
+  The update staging folder also records helper progress and restart details.
 - **Forza Mod Tool logo** checks the official Mod Tool release, lets you choose
   the parent folder for a new `ForzaModTool` installation, and asks you to
   confirm the destination before downloading. Existing installations are not
@@ -92,6 +80,8 @@ research and is not included in this release.
 
 | Game build | Vehicle controls | DRL effects | Hide Driver / Wipers |
 | --- | --- | --- | --- |
+| Steam 6.498.592.0 | Mapped | Mapped | Mapped |
+| Microsoft Store / Xbox app 3.498.592.0 | Mapped | Mapped | Mapped |
 | Steam 6.483.970.0 | Mapped | Mapped | Mapped |
 | Microsoft Store / Xbox app 3.483.970.0 | Mapped | Mapped | Mapped |
 | Steam 6.479.874.0 | Mapped | Mapped | Mapped |
@@ -118,12 +108,13 @@ stay unavailable.
 - If a part animation behaves unexpectedly, use **RESET STATE**. At night, the
   game's automatic lights may reopen pop-up headlights.
 - On the current supported builds, MAX DETAIL increases car detail using the
-  native car settings. World detail follows the game's current settings.
+  native car settings while world detail follows the game's current settings.
   An enabled request carries between Free Roam and Photo Mode automatically.
-  Both overrides pause in cockpit and unrecognized camera views, then resume
-  in the qualified chase camera or Photo Mode. The button stays ON while paused.
-  Manual OFF, RESET STATE and closing restore the captured settings.
-  Earlier supported game builds use their mapped detail route.
+  Exterior cameras use the game's native cockpit predicate. Driver/cockpit
+  views suspend both overrides, and returning outside resumes detail.
+  Loading or an unverified camera binding pauses the override until it settles.
+  The button stays ON while paused. OFF, RESET STATE and closing restore the
+  captured settings. Earlier supported builds use their mapped detail route.
 - The One:1 roof remains disabled because its full mesh set does not remove.
 - ENGINE OFF can still permit movement from a dead stop. This is not a complete
   vehicle immobilizer.
@@ -175,17 +166,6 @@ investigation; these guards have not been established as its complete fix.
 <table><tr><td><img src="CondensedSource/assets/photos/Forza%20Horizon%206%209_22_2026%204_26_47%20PM.jpg" alt="Aston Martin with a door open" width="410"><br>Aston Martin with a door open</td><td><img src="CondensedSource/assets/photos/Forza%20Horizon%206%209_22_2026%209_36_13%20PM.jpg" alt="Audi with all doors and hood open" width="410"><br>Audi with all doors and hood open</td></tr></table>
 
 </details>
-
-## Build from source
-
-Install the .NET 10 SDK with Windows desktop support, then run:
-
-```powershell
-dotnet build .\CondensedSource\ForzavistaFreeRoam.csproj -c Release
-dotnet publish .\CondensedSource\ForzavistaFreeRoam.csproj -c Release -p:PublishProfile=FolderProfile
-```
-
-The publish profile creates a self-contained Windows x64 executable.
 
 ## License
 

@@ -1,8 +1,7 @@
 <Application x:Class="ForzavistaFreeRoam.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
-             StartupUri="MainWindow.xaml">
+             xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework">
   <Application.Resources>
 
     <!-- ===== Palette (Forza Mods dark/pink — deepened for elevation, same hues) ===== -->

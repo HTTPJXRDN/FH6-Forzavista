@@ -12,9 +12,9 @@ internal sealed partial class MaxDetailController
         var message = lease switch
         {
             { CleanupPending: true } => "Car detail cleanup needs a retry. Use OFF or RESET STATE.",
-            { Applied: true } => "Full car detail is active. It pauses in cockpit and resumes in chase or Photo Mode.",
-            not null => "MAX DETAIL is on and paused in this view. It resumes in chase or Photo Mode.",
-            _ when available => "Full car detail in chase and Photo Mode, with normal detail in cockpit.",
+            { Applied: true } => "Full car detail is active. It pauses in cockpit and resumes in exterior cameras or Photo Mode.",
+            not null => "MAX DETAIL is on and paused in this view. It resumes in exterior cameras or Photo Mode.",
+            _ when available => "Full car detail in exterior cameras and Photo Mode, with normal detail in cockpit.",
             _ => "MAX DETAIL requires settled Free Roam or Photo Mode."
         };
         return new(lease?.Applied == true, lease is not null || available, message,
@@ -31,7 +31,7 @@ internal sealed partial class MaxDetailController
         if (state.Option != 0 || state.Current != session.Modes.Photo && state.Current != session.Modes.FreeRoam)
             return false;
         if (state.Pending != 0) return lease.Applied;
-        return state.Current == session.Modes.Photo || memory.IsChaseCamera();
+        return state.Current == session.Modes.Photo || memory.IsExteriorCamera();
     }
 
     private MaxDetailResult EnableCarDetail(IMaxDetailRenderSession session, CarDetailOverrideMemory memory)
@@ -61,7 +61,7 @@ internal sealed partial class MaxDetailController
             lease.Update(memory, ApplyCarDetailInView(session, memory, lease, state));
             return new(true, true, lease.Applied
                 ? "MAX DETAIL enabled for the current car view."
-                : "MAX DETAIL is on and will resume in chase or Photo Mode.");
+                : "MAX DETAIL is on and will resume in exterior cameras or Photo Mode.");
         }
         catch (Exception error)
         {
